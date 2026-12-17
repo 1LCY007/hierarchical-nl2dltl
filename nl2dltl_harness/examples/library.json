@@ -1,0 +1,134 @@
+[
+  {
+    "id": "atomic",
+    "natural_language": "Hold p for at least 3 execution steps.",
+    "atomic_propositions": {
+      "p": "Explicitly supplied Boolean state condition p"
+    },
+    "duration_information": {
+      "p": 3
+    },
+    "local_fragments": {
+      "psi_1": "<p,3>"
+    },
+    "global_formula": "psi_1",
+    "explanation": "Illustrative only; requires independent semantic review.",
+    "tags": [
+      "basic_atomic",
+      "duration"
+    ],
+    "validation_status": "pending",
+    "provenance": null
+  },
+  {
+    "id": "eventually",
+    "natural_language": "Eventually hold p for at least 3 execution steps.",
+    "atomic_propositions": {
+      "p": "Explicitly supplied Boolean state condition p"
+    },
+    "duration_information": {
+      "p": 3
+    },
+    "local_fragments": {
+      "psi_1": "(True U <p,3>)"
+    },
+    "global_formula": "psi_1",
+    "explanation": "Illustrative only; requires independent semantic review.",
+    "tags": [
+      "eventually",
+      "until",
+      "duration"
+    ],
+    "validation_status": "pending",
+    "provenance": null
+  },
+  {
+    "id": "negation",
+    "natural_language": "The requirement to hold p for 3 steps does not hold.",
+    "atomic_propositions": {
+      "p": "Explicitly supplied Boolean state condition p"
+    },
+    "duration_information": {
+      "p": 3
+    },
+    "local_fragments": {
+      "psi_1": "not <p,3>"
+    },
+    "global_formula": "psi_1",
+    "explanation": "Illustrative only; requires independent semantic review.",
+    "tags": [
+      "negation"
+    ],
+    "validation_status": "pending",
+    "provenance": null
+  },
+  {
+    "id": "parallel",
+    "natural_language": "Within the same interval eventually hold p for 3 steps and eventually hold q for 2 steps.",
+    "atomic_propositions": {
+      "p": "Explicitly supplied Boolean state condition p",
+      "q": "Explicitly supplied Boolean state condition q"
+    },
+    "duration_information": {
+      "p": 3,
+      "q": 2
+    },
+    "local_fragments": {
+      "psi_1": "(True U <p,3>)",
+      "psi_2": "(True U <q,2>)"
+    },
+    "global_formula": "(psi_1 AND psi_2)",
+    "explanation": "Illustrative only; requires independent semantic review.",
+    "tags": [
+      "parallel",
+      "global_conjunction"
+    ],
+    "validation_status": "pending",
+    "provenance": null
+  },
+  {
+    "id": "chop",
+    "natural_language": "Partition the mission into two consecutive nonempty intervals: eventually hold p for 3 steps in the first and eventually hold q for 2 in the second.",
+    "atomic_propositions": {
+      "p": "Explicitly supplied Boolean state condition p",
+      "q": "Explicitly supplied Boolean state condition q"
+    },
+    "duration_information": {
+      "p": 3,
+      "q": 2
+    },
+    "local_fragments": {
+      "psi_1": "(True U <p,3>)",
+      "psi_2": "(True U <q,2>)"
+    },
+    "global_formula": "(psi_1 CHOP psi_2)",
+    "explanation": "Illustrative only; requires independent semantic review.",
+    "tags": [
+      "sequential",
+      "chop"
+    ],
+    "validation_status": "pending",
+    "provenance": null
+  },
+  {
+    "id": "repeat",
+    "natural_language": "In each of two consecutive nonempty intervals, eventually hold p for 3 steps.",
+    "atomic_propositions": {
+      "p": "Explicitly supplied Boolean state condition p"
+    },
+    "duration_information": {
+      "p": 3
+    },
+    "local_fragments": {
+      "psi_1": "(True U <p,3>)"
+    },
+    "global_formula": "(psi_1 CHOP psi_1)",
+    "explanation": "Illustrative only; requires independent semantic review.",
+    "tags": [
+      "repeated_local_fragments",
+      "chop"
+    ],
+    "validation_status": "pending",
+    "provenance": null
+  }
+]

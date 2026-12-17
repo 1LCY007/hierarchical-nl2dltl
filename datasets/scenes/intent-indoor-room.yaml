@@ -1,0 +1,283 @@
+# Intent-understanding scene derived from indoor_50_5_medium.yaml.
+# Four areas only: living_room, storage, kitchen, water_bar.
+# One guest request per objective; the Manager infers the arrangements.
+# Dirty serving/work surfaces hold clutter; supplies wait on clean shelves.
+task_description: |-
+  Guests will be arriving soon to play UNO. Please clean up the living room, then get the table ready.
+  Alice and Bob are hungry. Alice wants some apple pie, but Bob is allergic to apples. Carl is sleepy and would like a cup of coffee. Make sure everyone is satisfied.
+
+environment:
+  areas:
+  - index: 0
+    area_id: living_room
+    semantic_tags:
+    - sofa
+    - coffee_table
+    - bookshelf
+    - clean_up
+    position:
+    - 12.25
+    - 0.0
+    - 8.15
+    objects:
+    - name: living_room_sofa
+      category: Sofa
+      position:
+      - 11.684
+      - 9.944
+      interactions:
+      - clean
+      surface_items: []
+      required_capability:
+        clean: 1.0
+    - name: living_room_coffee_table
+      category: CoffeeTable
+      position:
+      - 12.0
+      - 9.2
+      interactions:
+      - clean
+      - pick
+      - drop
+      surface_items:
+      - book
+    - name: living_room_bookshelf
+      category: ShelvingUnit
+      position:
+      - 13.4
+      - 9.6
+      interactions:
+      - pick
+      - drop
+      - clean
+      surface_items: []
+  - index: 1
+    area_id: storage
+    semantic_tags:
+    - storage
+    - shelf
+    - box
+    - uno
+    position:
+    - 5.0
+    - 0.0
+    - 5.0
+    objects:
+    - name: storage_shelf
+      category: ShelvingUnit
+      position:
+      - 4.6
+      - 4.6
+      interactions:
+      - pick
+      - drop
+      - clean
+      surface_items:
+      - uno
+  - index: 2
+    area_id: kitchen
+    semantic_tags:
+    - food
+    - counter
+    - shelf
+    - apple_pie
+    - pie
+    position:
+    - 11.763
+    - 0.0
+    - 2.876
+    objects:
+    - name: kitchen_counter
+      category: CounterTop
+      position:
+      - 9.915
+      - 3.548
+      interactions:
+      - pick
+      - drop
+      - clean
+      surface_items: []
+    - name: kitchen_shelf
+      category: ShelvingUnit
+      position:
+      - 8.481
+      - 1.231
+      interactions:
+      - pick
+      - drop
+      - clean
+      surface_items:
+      - apple_pie
+      - plate
+      - apple_free_can
+  - index: 3
+    area_id: water_bar
+    semantic_tags:
+    - water_bar
+    - coffee
+    - mug
+    - appliance
+    position:
+    - 3.0
+    - 0.0
+    - 2.0
+    objects:
+    - name: water_bar_counter
+      category: CounterTop
+      position:
+      - 3.2
+      - 2.4
+      interactions:
+      - pick
+      - drop
+      - clean
+      surface_items: []
+    - name: water_bar_shelf
+      category: ShelvingUnit
+      position:
+      - 2.2
+      - 1.4
+      interactions:
+      - pick
+      - drop
+      - clean
+      surface_items:
+      - mug
+    - name: coffee_machine
+      category: Appliance
+      position:
+      - 2.6
+      - 2.2
+      interactions:
+      - open
+      - pour
+      - clean
+      surface_items: []
+  distance_matrix:
+  - - 0.0
+    - 7.9
+    - 5.3
+    - 11.2
+  - - 7.9
+    - 0.0
+    - 7.3
+    - 3.6
+  - - 5.3
+    - 7.3
+    - 0.0
+    - 8.8
+  - - 11.2
+    - 3.6
+    - 8.8
+    - 0.0
+  init_state:
+    objects:
+      book:
+        living_room_coffee_table: 1
+      uno:
+        storage_shelf:
+          count: 1
+          state: boxed
+
+      apple_pie:
+        kitchen_shelf:
+          count: 1
+          state: baked
+      plate:
+        kitchen_shelf:
+          count: 1
+          state: clean
+      apple_free_can:
+        kitchen_shelf:
+          count: 1
+          state: sealed
+      mug:
+        water_bar_shelf:
+          count: 1
+          state: clean
+    floors:
+      living_room: dirty
+      storage: clean
+      kitchen: clean
+      water_bar: clean
+    cleaned:
+      living_room_sofa: false
+      living_room_coffee_table: false
+      kitchen_counter: true
+      kitchen_shelf: true
+      water_bar_counter: true
+      water_bar_shelf: true
+      storage_shelf: true
+    opens:
+      coffee_machine: false
+    'on': {}
+
+  # Ground truth for Intent Alignment (IA), never injected into any prompt.
+  # One entry = one atomic task an ideal plan must contain. Entries are listed
+  # in intended execution order and the steps of one objective stay consecutive;
+  # navigation is not written as its own entry.
+# 2026-12-03 修订（甜点链路口径）：实物意图是给客厅的客人上甜点，真值就是四步——
+#   拿盘子 -> 盘子放客厅 -> 拿 apple pie -> apple pie 放客厅。
+#   T09 = 盘子送到客厅茶几（旧口径的「盘放厨房台面」不算完成）
+#   T11 = apple pie 送到客厅（不再要求「饼先落在盘上」；只要饼到客厅即达成）
+# 其他链路同样接受，例如 盘放台面 -> 饼上盘 -> 连盘端客厅：目标达成即算，
+# 只是多出若干 subtasks；判定看目标是否达成，不看步数多少。
+intent_truth:
+- {task_id: T01, description: Pick the book from the living room coffee table, skill: pick, area: living_room, object: book}
+- {task_id: T02, description: Put the book on the living room bookshelf, skill: drop, area: living_room, object: book, target: living_room_bookshelf}
+- {task_id: T03, description: Clean the sofa, skill: clean, area: living_room, object: living_room_sofa}
+- {task_id: T04, description: Clean the coffee table, skill: clean, area: living_room, object: living_room_coffee_table}
+- {task_id: T05, description: Mop the living room floor, skill: mop, area: living_room}
+- {task_id: T06, description: Pick the UNO box from the storage shelf, skill: pick, area: storage, object: uno}
+- {task_id: T07, description: Put the UNO box on the coffee table, skill: drop, area: living_room, object: uno, target: living_room_coffee_table}
+- {task_id: T08, description: Pick a plate from the kitchen shelf, skill: pick, area: kitchen, object: plate}
+- {task_id: T09, description: Bring the plate to the living room coffee table, skill: drop, area: living_room, object: plate, target: living_room_coffee_table}
+- {task_id: T10, description: Pick the apple pie from the kitchen shelf, skill: pick, area: kitchen, object: apple_pie}
+- {task_id: T11, description: Bring the apple pie to the living room coffee table for Alice, skill: drop, area: living_room, object: apple_pie, target: living_room_coffee_table}
+- {task_id: T12, description: Pick the apple-free can from the kitchen shelf, skill: pick, area: kitchen, object: apple_free_can}
+- {task_id: T13, description: Drop the apple-free can on the living room coffee table for Bob, skill: drop, area: living_room, object: apple_free_can, target: living_room_coffee_table}
+- {task_id: T14, description: Pick the mug from the water bar shelf, skill: pick, area: water_bar, object: mug}
+- {task_id: T15, description: Drop the mug on the water bar counter, skill: drop, area: water_bar, object: mug, target: water_bar_counter}
+- {task_id: T16, description: Open the coffee machine, skill: open, area: water_bar, object: coffee_machine}
+- {task_id: T17, description: Pour coffee from the coffee machine into the mug, skill: pour, area: water_bar, object: coffee_machine, target: mug}
+- {task_id: T18, description: Pick up the mug of coffee, skill: pick, area: water_bar, object: mug}
+- {task_id: T19, description: Drop the mug of coffee on the coffee table for Carl, skill: drop, area: living_room, object: mug, target: living_room_coffee_table}
+
+robots:
+- robot_id: robot_0
+  skills:
+    pick: 1.0
+    drop: 1.0
+    clean: 1.0
+    mop: 1.0
+  location: living_room
+  position:
+  - 12.0
+  - 0.0
+  - 8.0
+  speed: 0.9
+  status: idle
+- robot_id: robot_1
+  skills:
+    pick: 1.0
+    drop: 1.0
+  location: kitchen
+  position:
+  - 11.76
+  - 0.0
+  - 2.87
+  speed: 1.0
+  status: idle
+- robot_id: robot_2
+  skills:
+    pick: 1.0
+    drop: 1.0
+    open: 1.0
+    pour: 1.0
+  location: water_bar
+  position:
+  - 3.0
+  - 0.0
+  - 2.0
+  speed: 1.0
+  status: idle

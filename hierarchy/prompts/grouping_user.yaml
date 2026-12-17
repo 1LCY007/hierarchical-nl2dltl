@@ -1,0 +1,13 @@
+type: grouping_user_prompt
+content: |
+  # Task
+  {task_description}
+
+  # Task blocks from stage 1
+  {task_blocks_json}
+
+  # Environment areas
+  {areas_desc}
+
+  # Result
+  Merge blocks into task groups and return the JSON object described by the system prompt.

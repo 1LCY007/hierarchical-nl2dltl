@@ -1,0 +1,25 @@
+{
+  "atomic_propositions": {
+    "p": "The supplied state condition p holds"
+  },
+  "duration_assumptions": {
+    "p": {
+      "minimum_steps": 3,
+      "source": "explicit instruction"
+    }
+  },
+  "local_fragments": {
+    "psi_1": "(True U <p,3>)"
+  },
+  "global_formula": "psi_1",
+  "complete_specification": {
+    "phi": "psi_1",
+    "Psi": {
+      "psi_1": "(True U <p,3>)"
+    }
+  },
+  "explanation": [
+    "Eventually find a complete three-step holding window."
+  ],
+  "uncertainties": []
+}

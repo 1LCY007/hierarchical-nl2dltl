@@ -1,0 +1,147 @@
+{
+  "task_blocks": [
+    {
+      "block_id": "b1",
+      "description": "Clean the living room for arriving guests by mopping the dirty floor, cleaning the sofa and coffee table, and returning the book from the coffee table neatly to the bookshelf.",
+      "objects": [
+        "book",
+        "living_room_sofa",
+        "living_room_coffee_table",
+        "living_room_bookshelf"
+      ],
+      "goal": "The living room is clean and tidy, with the floor mopped, sofa and coffee table cleaned, and the book stored on the bookshelf.",
+      "actions": [
+        "clean",
+        "mop",
+        "pick",
+        "drop"
+      ],
+      "locations": [
+        "living_room",
+        "living_room_sofa",
+        "living_room_coffee_table",
+        "living_room_bookshelf"
+      ],
+      "required_areas": [
+        "living_room"
+      ],
+      "depends_on": []
+    },
+    {
+      "block_id": "b2",
+      "description": "After the living room cleanup, move the boxed UNO game from the storage shelf to the cleaned living-room coffee table and open the box so the table is ready for guests to play.",
+      "objects": [
+        "uno",
+        "storage_shelf",
+        "living_room_coffee_table"
+      ],
+      "goal": "The UNO game is ready for play on the cleaned living-room coffee table.",
+      "actions": [
+        "pick",
+        "open",
+        "drop"
+      ],
+      "locations": [
+        "storage",
+        "storage_shelf",
+        "living_room",
+        "living_room_coffee_table"
+      ],
+      "required_areas": [
+        "storage",
+        "living_room"
+      ],
+      "depends_on": [
+        "b1"
+      ]
+    },
+    {
+      "block_id": "b3",
+      "description": "Serve Alice's requested apple pie from the kitchen shelf by placing the baked apple pie on the clean plate and setting it on the cleaned living-room coffee table; use the plate because the pie is unpackaged.",
+      "objects": [
+        "apple_pie",
+        "plate",
+        "kitchen_shelf",
+        "living_room_coffee_table"
+      ],
+      "goal": "Alice's apple pie is served on a clean plate at the living-room coffee table.",
+      "actions": [
+        "pick",
+        "drop"
+      ],
+      "locations": [
+        "kitchen",
+        "kitchen_shelf",
+        "living_room",
+        "living_room_coffee_table"
+      ],
+      "required_areas": [
+        "kitchen",
+        "living_room"
+      ],
+      "depends_on": [
+        "b1"
+      ]
+    },
+    {
+      "block_id": "b4",
+      "description": "Provide Bob, who is allergic to apples, with the sealed apple-free can from the kitchen shelf; keep it separate from the apple pie and do not place it on the pie plate because it is already packaged.",
+      "objects": [
+        "apple_free_can",
+        "kitchen_shelf",
+        "living_room_coffee_table"
+      ],
+      "goal": "Bob has an apple-free food option available at the living-room coffee table without any apple-pie contamination.",
+      "actions": [
+        "pick",
+        "drop"
+      ],
+      "locations": [
+        "kitchen",
+        "kitchen_shelf",
+        "living_room",
+        "living_room_coffee_table"
+      ],
+      "required_areas": [
+        "kitchen",
+        "living_room"
+      ],
+      "depends_on": [
+        "b1"
+      ]
+    },
+    {
+      "block_id": "b5",
+      "description": "Prepare Carl's coffee using the clean mug from the water-bar shelf and the coffee machine: open the coffee machine, pour coffee into the mug, and deliver the mug to the cleaned living-room coffee table.",
+      "objects": [
+        "mug",
+        "coffee_machine",
+        "water_bar_shelf",
+        "living_room_coffee_table"
+      ],
+      "goal": "Carl has a cup of coffee in a clean mug at the living-room coffee table.",
+      "actions": [
+        "open",
+        "pick",
+        "pour",
+        "drop"
+      ],
+      "locations": [
+        "water_bar",
+        "water_bar_shelf",
+        "water_bar_counter",
+        "coffee_machine",
+        "living_room",
+        "living_room_coffee_table"
+      ],
+      "required_areas": [
+        "water_bar",
+        "living_room"
+      ],
+      "depends_on": [
+        "b1"
+      ]
+    }
+  ],
+  "instruction": "Guests will be arriving soon to play UNO. Please clean up the living room, then get the table ready. \nAlice and Bob are hungry. Alice wants some apple pie, but Bob is allergic to apples. Carl is sleepy and would like a cup of coffee. Make sure everyone is satisfied."
+}
