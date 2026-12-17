@@ -1,17 +1,17 @@
 # NL2dLTL
 
 The [Hierarchical NL2dLTL roadmap](../docs/NL2DLTL_ROADMAP.md) defines the
-target Manager and Group roles. Phase 1 tests whether the same cloud LLM and
-Harness can translate individual compound blocks. Today the CLI runs
-independently and emits a complete specification. Keep this end-to-end path
-for comparison as local translation develops.
+Manager and Group roles. The [hierarchy entry point](../README.md) calls this
+Harness once per block. The standalone CLI emits a complete specification
+and serves as the end-to-end control.
 
 | Status | Scope |
 | --- | --- |
 | Implemented | A context builder selects references before one generation. The baseline checks JSON and formula structure and logs the run. |
 | Implemented, opt-in | In the Agentic Harness the same model can request evidence and revise a draft across multiple API calls. The Harness loads the Skill and Core Manual at startup. |
-| Planned | A dedicated local output contract, Manager integration, global construction and a dLTL Planner interface. |
-| Future research | Verify paper semantics, review examples and measure translation accuracy independently. |
+| Implemented in hierarchy | Manager Task Blocks, concurrent Group calls, one local formula and syntax tree per accepted block. |
+| Planned | Native local output schema, global composition and a dLTL Planner interface. |
+| Future research | Review examples and measure translation accuracy independently. |
 
 ## Run the baseline
 
@@ -66,7 +66,7 @@ See the [pre-integration audit](docs/TOOL_AUDIT.md).
 
 ### Execution time by object
 
-Add `--scene datasets/scenes/intent-indoor-room.yaml` to either agent mode to
+Add `--scene datasets/scenes/intent-indoor.yaml` to either agent mode to
 provide environment, robots, optional skill costs, requirements and aliases.
 The positional instruction remains the task. Only the selected scene fields
 are sent to the provider. Omit evaluation labels from those fields.
@@ -109,3 +109,5 @@ human review. Check uncertainties even on success.
 - [Agentic Harness design](docs/AGENTIC_HARNESS_DESIGN.md) defines the loop and
   four research conditions. See the [tool contracts](docs/TOOL_SPECIFICATION.md),
   [Knowledge Base](knowledge_base/README.md) and [implementation plan](docs/IMPLEMENTATION_PLAN.md).
+
+See the [semantic specification](../docs/NL2dLTL_MANUAL.md) and [consistency audit](../docs/SEMANTIC_AUDIT.md).

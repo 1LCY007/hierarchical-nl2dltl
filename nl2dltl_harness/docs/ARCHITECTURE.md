@@ -12,7 +12,7 @@ one run record. There is no retry, repair, Tool Calling or automatic memory writ
 | Mode | What context.py sends with the complete instruction |
 | --- | --- |
 | A - vanilla | Nothing else |
-| B - fixed | Inline CORE prompt v0.2 and first four eligible examples at most |
+| B - fixed | Inline CORE prompt v0.3 and first four eligible examples at most |
 | C - retrieval | CORE, up to four ranked sections of the [manual](../../docs/NL2dLTL_MANUAL.md) and up to four ranked eligible examples |
 | D - memory | C plus up to four relevant eligible memory records |
 
@@ -45,11 +45,18 @@ objects and temporal relations, assesses durations, chooses evidence and writes
 one complete specification. Each invocation has its own conversation.
 The standalone path operates without a Manager or planning dependencies.
 
-In the planned hierarchy, the Manager supplies Task Blocks and global
-relations. A Group Agent reuses this loop for one block. Local results must
-retain block IDs and evidence for later composition. The current CLI can
-represent a single local formula by naming it in `phi`. It does not enforce
-one formula per block or construct the hierarchy.
+The [hierarchy pipeline](../../hierarchy/pipeline.py) validates Manager
+block IDs, area references and dependency cycles. Each Group runs
+`translate_block` in its own conversation. A local result requires exactly
+one fragment named `psi_1` and `global_formula` equal to that name. This
+field wraps the local output for compatibility. The block ID scopes each
+fragment. The parser builds the Local Tree and the report includes atom
+meanings, duration assumptions, uncertainties and a trace reference.
+
+The worker pool limits simultaneous calls. Results follow Manager order.
+An exception in a Group records an incomplete block and allows the other
+results to be collected. Inspect `global_dependencies` separately. Global
+formula construction awaits verified relation semantics.
 
 The Harness initializes the conversation, executes local tools, maintains
 history, enforces budgets, validates the final answer and records the experiment.

@@ -1,10 +1,7 @@
 # NL2dLTL translation rules
 
-The [reference manual](../../docs/NL2dLTL_MANUAL.md) owns the inherited
-definitions and their provisional status. The rules below are engineering
-conventions. No new interpretation has been verified against the paper.
-The baseline retrieves the manual directly. This page guides researchers
-and serves as a source for the Extended Manual.
+The [manual](../../docs/NL2dLTL_MANUAL.md) records the Paper Definitions.
+These Engineering Conventions govern serialization and grounding.
 
 ## From instruction to specification
 
@@ -12,11 +9,9 @@ and serves as a source for the Extended Manual.
   execution time per target using object condition, quantity, robot and
   surroundings. Treat `skill_cost` as optional reference data and skill
   levels as capability data. Leave unsupported execution times null.
-  The Agentic Harness uses one second per execution step. Bind each action
-  to a distinct execution atom and put its duration directly into the local
-  formula. A 45-second estimate for washing a pan gives `<washing_pan,45>`.
-  This encodes a minimum continuous execution interval. It specifies neither
-  an exact completion instant nor how long the resulting state persists.
+  The experimental one-second step is a project setting. Treat estimated
+  action times as hypotheses. Record justification and uncertainty for
+  each adopted minimum. An execution hold imposes no postcondition duration.
 - Preserve explicit predicates and constraints. Describe each atom so a reader
   can distinguish an ongoing action, a completion event and a persistent state.
   "Finished cleaning" alone gives no holding time for "floor stays clean".
@@ -31,7 +26,7 @@ and serves as a source for the Extended Manual.
   simultaneity separately if the chosen formulas cannot express it.
 - Use `CHOP` for intended sequential interval composition. If "then" might
   refer only to event order, describe the ambiguity. Flag any reliance on
-  endpoint counting, witness bounds or shared Chop boundaries.
+  extra timing assumptions beyond the two consecutive nonempty intervals.
 - Emit one JSON object per manual section 11. Parenthesize binary operations,
   keep atom and fragment names disjoint, and copy both parts exactly into
   `complete_specification`. List assumptions concisely in `explanation`.

@@ -12,21 +12,34 @@ local  ::= True | <state,n> | not local | (local AND local) | (local U local)
 global ::= local_id | (global AND global) | (global CHOP global)
 ```
 
-A durative proposition requires a continuous minimum hold of n positive
-integer execution steps. Under the robot-action convention one second is
-one step. Set n directly from the explicit, observed or estimated execution
-time. For example, a 45-second cleaning action with atom `cleaning_pan`
-gives `<cleaning_pan,45>`. The atom means the robot is cleaning the pan.
-The duration says nothing about how long the pan stays clean afterwards.
-Never replace a known action duration with True. Never default an unknown
-duration to 1, round a fractional measurement or emit a literal variable n.
-For a one-step action the corresponding action row supplies the evidence.
-For a one-step state hold, include `duration_assumptions.hold_evidence` mapping
-the exact state expression to the verbatim clause specifying one step.
-Expand eventuality as
-`(True U local)`. Until constrains evaluation positions. Global AND shares
-an interval without requiring simultaneous starts. CHOP composes intervals
-sequentially. Parenthesize binary operations.
+## Paper Definition · main.pdf §§1.2 and 2.1
+
+Use a nonempty finite trace and integer interval [s,e), 0 <= s < e <= length.
+Evaluate local formulas at s <= t < e. A global leaf starts at s.
+`<state,n>` requires n positive consecutive steps from t with t+n <= e.
+A longer hold also qualifies. Overflow makes the proposition false.
+A bare Boolean state abbreviates a one-step test. Emit the explicit syntax.
+
+Strong A U B requires a witness i in [t,e) satisfying B and A at each j
+in [t,i). Evaluate both on the original interval. Emit Eventually A as
+`(True U A)` and Always A as `not (True U not A)`. Expand local OR by
+De Morgan. Global AND shares an interval. CHOP chooses s < b < e with
+children [s,b) and [b,e). Expand positive repetition by successive CHOP.
+
+## Mathematical Derivation · Remark 1
+
+An Until window may cross its witness. Negating a hold can succeed on a
+short interval. Always holding for more than one step fails at the last
+position. Shared intervals permit different witnesses.
+
+## Engineering Convention
+
+Parenthesize binary operators. Preserve separate evidence for action
+estimates and state requirements. Use a duration as a minimum only with
+an explicit requirement or documented modeling assumption. Record units
+and conversions. Never fill gaps with 1. For a one-step state hold cite
+the exact user clause in duration_assumptions.hold_evidence keyed by state.
+Leave GST, DTA and planning to deterministic tools.
 
 ## Return one JSON object
 
@@ -42,8 +55,7 @@ Use nonempty atom and fragment maps with disjoint identifiers matching
 `[A-Za-z_][A-Za-z_0-9]*`. Avoid operator names, True, F, G and X.
 
 Consult the Extended Manual or search the Knowledge Base for unclear scope,
-duration or composition. Endpoint counting, Until witness bounds and Chop
-boundaries remain provisional. Report affected interpretations. For an
+duration or composition. For an
 unresolved local requirement use the experimental `True` placeholder and
 identify the omission in `uncertainties`. Such a translation is incomplete.
 Structural validity alone establishes no semantic guarantee.

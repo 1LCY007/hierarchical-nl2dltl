@@ -1,108 +1,121 @@
-# NL2dLTL reference manual, v0.1
+# dLTL 数学语义规范与 Extended Manual
 
-This is the project's authoritative working reference for dLTL. Sections 1-8
-preserve the inherited formalism and its interpretation. Sections 9-12 include
-the baseline's engineering policies and serialization contract. The phrase
-"one generation" describes the baseline. The Agentic Harness also emits one
-specification but can take several turns to prepare it. The standalone
-workflow in section 1 remains a baseline in the [hierarchical roadmap](NL2DLTL_ROADMAP.md).
+依据 Wang 等 [Think on Your Feet，仓库七页稿](../nl2dltl_harness/main.pdf)。下文 P = Paper Definition（含原例、定理），D = Mathematical Derivation（含自构正反例），E = Engineering Convention（含生成约束），Q = Open Question（见[开放问题](OPEN_QUESTIONS.md)）。用 φ 表示布尔条件，ϕ 表示全局公式。p、pq、∅ 分别简记 {p}、{p,q}、空赋值，空格分隔时间步。
 
-See [translation conventions](../nl2dltl_harness/docs/TRANSLATION_RULES.md)
-and [unresolved decisions](OPEN_QUESTIONS.md).
+## 1. Finite Trace · 有限迹、区间和求值位置
 
-This draft follows the definitions supplied in the project brief for *Think on
-Your Feet: Continual Planning for Long-horizon Collaborative Mission under
-Durative Linear Temporal Logic*. It has not been checked against an available
-copy of the paper. Resolve boundary conventions against the paper before claiming
-formal conformance. Runtime retrieval selects individual sections.
+**P · p.1 §1、§1.1、§1.2，p.2 §2.1.2。** AP 有限，Σ=2^AP。σ=σ₀…σ_T∈Σ⁺，T∈ℕ，长度 T+1≥1。每步 σ_t 是当步为真的命题集合。I=[s,e)={t∈ℕ | s≤t<e}，求值要求整数 0≤s<e≤T+1，t∈I。子迹 σ_I=σ_s…σ_{e−1} 重新从 0 编号，原位置 t 对应 t−s。
 
-Theory status: the inherited D=(phi,Psi), state/durative/local/global distinctions
-and grammar below are retained as draft definitions, not certified transcriptions.
-All semantic descriptions in sections 4, 6 and 8 are provisional until the original
-paper is audited. No endpoint equations, Until witness bounds or Chop boundary
-conventions are settled here. Concrete operator spellings, JSON fields, retrieval
-policies and True placeholders are proposed engineering conventions, not paper
-claims. The validator implements only that concrete syntax.
+**D。** ∅ 是合法的单步迹，零步迹非法。p q 上 [1,2) 只含 q，位置 1 合法，2 非法。[1,1) 可作空量词范围，不能作求值区间。
 
-## 1. Overview of NL2dLTL
-A specification is D=(phi,Psi), with Psi=(psi_1,...,psi_M). Translate the entire
-instruction in one generation. The harness supplies reference material, not a
-decomposition into multiple agents. Syntax validity does not prove translation accuracy.
+**E。** 明确词汇表和采样方式。保留最后一步，区分非法输入与求值为假。
 
-## 2. Atomic Proposition Identification
-Identify explicit Boolean conditions. Document whether an atom denotes action
-execution, action completion, or persistent environmental state. These are different
-interpretations: a robot cleaning, cleaning completed, and a floor remaining clean
-must not be silently interchanged. Use identifier-to-description mappings.
+## 2. 原子命题与任务映射
 
-## 3. Boolean State Formulas
-A state condition varphi combines atoms using Boolean operations. Concrete syntax
-uses True, not, AND, OR, and parentheses. Example: (p AND not q).
-These are state-level operators; OR is not an added local or global operator.
+**P · §§1.1、2.1.1。** 对 a∈AP，(σ,t)⊨a ⇔ a∈σ_t。局部要求独立于机器人分配。
 
-## 4. Durative Propositions
-dp=<varphi,eta>, where eta is a positive integer minimum holding duration in
-execution steps. The state condition must hold continuously for eta steps and
-window containment and exact endpoint counting require original-paper review.
-For example <p,3> requires three consecutive steps of p. Do not infer a duration from an action name; boundary behavior is provisional.
+**D。** 若 σ_t={washing}，washing 真，clean 假。集合也可同时含二者。AP 外符号非法。
 
-## 5. Local dLTL Syntax
-psi ::= True | dp | not psi | (psi AND psi) | (psi U psi).
-Use <state,integer> for dp. Eventually psi is the abbreviation (True U psi);
-emit expanded syntax. F, G, X, local OR, CHOP and local fragment references are
-not accepted in the baseline local concrete syntax. Parenthesize binary formulas.
+**E。** 写明每个原子的对象、区域和可观测判据。区分执行过程、完成事件和结果状态。一个技能调用对应一个动作是项目分解约定。能力值不能决定真假。
 
-## 6. Local dLTL Semantics
-True is unconditional truth; conjunction requires both local operands and
-negation denies the entire operand. not <p,3> is not <not p,3>.
-Until constrains evaluation positions: its right operand must be satisfied at
-a witness position and its left operand at preceding evaluation positions.
-The handling of a durative operand near an interval boundary is provisional.
-Until does not by itself mean a preceding action's holding window completes
-before a later action starts. Finite-trace endpoint conventions require paper review.
+## 3. 布尔状态公式
 
-## 7. Global dLTL Syntax
-phi ::= psi_i | (phi AND phi) | (phi CHOP phi).
-References must name entries in Psi. There is no global U, negation, or raw dp
-in this concrete syntax. Store local formulas separately from the global formula.
+**P · p.2 §2.1.1，p.1 式(1)。** Φ 的语法为 φ ::= ⊤ | a | ¬φ | φ₁∧φ₂。给定 v∈Σ，v⊨⊤ 恒真，v⊨a ⇔ a∈v，v⊨¬φ ⇔ v⊭φ，v⊨φ₁∧φ₂ ⇔ 二者在 v 均真。析取 A∨B ≡ ¬(¬A∧¬B)。式(1) 是 LTLf 预备语法，强 Next 要求 t<T。
 
-## 8. Conjunction and Chop Semantics
-Global AND evaluates both requirements on the same interval. It does not require
-their holding windows to start together or overlap. CHOP expresses sequential interval composition. Whether its subintervals may
-be empty or share a boundary position must be checked against the original paper.
-It composes complete interval requirements sequentially. Holding-window behavior at that boundary also remains provisional. A task dependency is not automatically CHOP.
-Use CHOP for explicitly intended interval composition; record ambiguous dependencies
-as uncertainties rather than inventing a fixed dependency-to-operator rule.
+**D。** p 满足 p∧¬q，pq 不满足。U 依赖其他位置，不能嵌在状态条件内。
 
-## 9. Duration Modeling
-Minimum holding duration differs from estimated macro-action execution time,
-measured execution time and action completion events. MacroTask.internal_duration
-is not automatically a minimum holding duration. Seconds cannot become execution steps without an explicitly confirmed step
-size and conversion convention. Positive integers exclude zero, fractions and
-negative values. Missing durations must be reported, never defaulted to one.
-For an unresolved requirement emit a True placeholder and explain the omission
-in uncertainties; this is an incomplete translation, not a satisfied mission.
+**E。** 状态层可写 `(p OR q)`。局部析取展开为 `not (not A AND not B)`。二元式显式加括号。避免引入 STL 时间界或无限迹假设。
 
-## 10. Natural Language Translation Guidelines
-Preserve supplied atoms, durations and temporal constraints. Distinguish sequential
-dependencies, parallel requirements and explicit interval composition. A same-interval
-conjunction permits independently timed witnesses; it does not encode simultaneous
-execution. Consult OPEN_QUESTIONS.md when a phrase requires an unconfirmed convention.
-Retrieve only reviewed examples and relevant approved memories. Explain assumptions.
+## 4. Durative Proposition
 
-## 11. Output Specification
-Emit JSON with atomic_propositions (identifier: description), duration_assumptions
-(object recording sources, units, conversions and missing values), local_fragments
-(identifier: formula string), global_formula (string), complete_specification
-({"phi": global_formula, "Psi": local_fragments}), explanation and uncertainties
-(lists of strings). Psi is represented by an insertion-ordered named mapping for
-serialization; this does not change D=(phi,Psi). All identifiers must be distinct
-and avoid operator names. The offline_response.json file demonstrates the interface.
-Vanilla baseline deliberately receives none of this output contract.
+**P · p.2 Def.1、§2.1.2、Remark 1。** dp=⟨φ,η⟩∈Φ×ℕ⁺。在合法 I=[s,e)、t∈I 上，
+(σ,I,t)⊨dp ⇔ t+η≤e 且 ∀k∈[0,η)，σ_{t+k}⊨φ。
+从 t 起至少 η 个连续完整步，窗口允许恰好到 e。等价的子迹 LTLf 展开为 ⋀_{j=0}^{η−1} X^j φ，X 是强 Next。
 
-## 12. Common Semantic Errors
-Do not exchange negated durative and durative-negated conditions. Do not treat
-minimum holds as exact action completion. Do not use Until as an automatic
-completion-before-start relation. Do not assume a particular Chop boundary convention before paper review. Do not replace every dependency by CHOP or call shared-interval AND
-simultaneity. Do not invent missing units, durations, propositions or requirements.
-Parser approval establishes structure only; it does not validate these semantics.
+**D。** p p p 从 0 和 1 均满足 ⟨p,2⟩，从 2 不满足。p ∅ p 从 0 不满足。单步 p 上 ¬⟨p,2⟩ 真而 ⟨¬p,2⟩ 假。零、负数与分数非法。
+
+**E。** 保持与累计次数、精确完成时刻分开。窗口越界判整个 dp 假，禁止截断。
+
+## 5. Local Formula 递归语法
+
+**P · p.2 Def.2 式(2)。** ψ ::= ⊤ | dp | ¬ψ | ψ₁∧ψ₂ | ψ₁ U ψ₂。布尔状态 φ 直接出现时缩写 ⟨φ,1⟩。允许布尔缩写及派生的 ◇、□。
+
+**D。** ⟨p,2⟩ U ⟨q,1⟩ 合法。原始 X、局部 Chop、直接引用局部 ID 均超出式(2)。
+
+**E。** 解析器要求显式 `<p,1>` 表示单步状态。裸状态缩写不能为未知执行时长补值。
+
+## 6. 递归满足、Strong Until、Eventually 和 Always
+
+**P · p.2 §2.1.2，Def.2，Remark 1。** 记 L_t(A) 为 (σ,I,t)⊨A。所有递归固定同一个 I，s≤t<e。
+- L_t(⊤)=真，L_t(dp) 按第 4 节的完整窗口检查。
+- L_t(¬A) ⇔ ¬L_t(A)。L_t(A∧B) ⇔ L_t(A) 且 L_t(B)。
+- L_t(A U B) ⇔ ∃i∈[t,e)，L_i(B) 且 ∀j∈[t,i)，L_j(A)。必须有见证。i=t 时左侧范围为空。
+- ◇A ≡ ⊤ U A ⇔ [t,e) 至少一个位置满足 A。
+- □A ≡ ¬◇¬A ⇔ [t,e) 所有位置满足 A。
+
+**P · Remark 1 原例。** p pq p 上 ⟨p,3⟩ U ⟨q,1⟩ 从 0 成立。见证为 1，左窗口结束于边界 3。最后一步任何 η>1 的窗口均越界，故 □⟨p,2⟩ 在非空有限区间不可满足。
+
+**D。** q 满足 p U q，p p 缺少见证。p q 上 ◇q 真、□q 假；p p 上 □p 真、◇q 假。p 上 p∧¬q 真，pq 上假。
+
+**E。** 分别展开为 `(True U A)`、`not (True U not A)`。全区间状态不变式用 □⟨φ,1⟩。禁止用 U 自动推断动作完成后才启动另一动作。
+
+## 7. Global Formula、有界重复和完整规约
+
+**P · p.2 Def.2 式(3)，pp.2–3 §2.1.2。** D=(ϕ,Ψ)，Ψ=(ψ₁,…,ψ_M) 是有限索引集合。ϕ ::= ψ_i | ϕ₁∧ϕ₂ | ϕ₁▷ϕ₂，1≤i≤M。每次引用是独立出现。对 m∈ℕ⁺，[ϕ,1]=ϕ，[ϕ,m+1]=[ϕ,m]▷ϕ。固定 Ψ 时，σ⊨ϕ ⇔ (σ,[0,T+1))⊨ϕ，语言为所有这样的 σ∈Σ⁺。
+
+**D。** Ψ=(⟨p,1⟩) 时 D=([ψ₁,2],Ψ) 接受 p p，拒绝 p。重复数 0、越界引用 ψ₂、全局 U 非法。一个定义可多次出现，每段独立求值。
+
+**E。** 用括号完整的 CHOP 串展开重复。仅引用已声明的局部 ID。
+
+## 8. 全局满足、合取与 Chop
+
+**P · pp.1–3 §1.2、§2.1.2、Example 3。** 记 G_I(A) 为 (σ,I)⊨A。
+- G_I(ψ_i) ⇔ L_s(ψ_i)，即从段首求值。
+- G_I(A∧B) ⇔ G_I(A) 且 G_I(B)。共享父区间，内部切分可以不同。
+- G_[s,e)(A▷B) ⇔ ∃整数 b，s<b<e，G_[s,b)(A) 且 G_[b,e)(B)。b 仅属于右段。左右连续、非空、不重叠，窗口分别受各自区间限制。切分可晚于最早完成时间且可能不唯一。
+
+**P · §1.2 原例。** p q q 上 □p ▷ □q 可取 b=1。
+
+**D。** p q 上 ◇p 与 ◇q 的全局合取真，见证不同。单步 p 上此合取假。单步 pq 上 p▷q 假。p pq 上 ⟨p,2⟩▷q 假，唯一切分使左侧越界。p 上 □p 真，扩展为 p q 后变假。
+
+**E。** 同区间合取不保证同步、重叠或顺序。只有原文支持连续阶段划分才考虑 CHOP。依赖 ID 不足以选定算子。
+
+## 9. Duration modeling · 工程映射
+
+**P · Def.1、§2.3。** η 表示命题为真的最小连续步数。
+
+**E。** 显式要求、测量、估计分别记录数值、来源、单位、适用对象与假设。当前实验按 1 秒一步，只有明确采用执行窗口假设时才把执行时长用于对应执行谓词。技能成本、平均耗时与模型估计本身无法证明最短保持要求。洗杯耗时 45 秒不能推出清洁结果保持 45 步。缺少依据时报告缺口。
+
+## 10. GST、DTA 与生成边界
+
+**P · Def.3 式(5)、Alg.1、Prop.1、Fig.2，pp.3–4。** 展开重复后，GST 是有根有序二叉树 ST_ϕ=(V_ϕ,E_ϕ,λ_ϕ,Ψ)。边区分左右，内部标 ∧ 或 ▷，叶标局部引用。每次出现产生独立叶，局部公式内部保持封装。根在全迹成立等价于规约成立。例 3 中 ψ₁ 对应 ν₃、ν₅、ν₆。合并同名叶会丢失独立区间。
+
+**P · Def.7 式(6)、Def.8、Thm.1、Fig.3，pp.4–5。** 将 ψ_ℓ 中各 dp 视为布尔原子，构造 LTLf 的 NFA，限制到第 12 节的宏字母表，化简守卫并裁剪状态。D_ℓ=(Qᴰ_ℓ,Σᴰ_ℓ,δᴰ_ℓ,qᴰ_{ℓ,0},Fᴰ_ℓ)。Q 有限，初态属于 Q，F⊆Q，δ:Q×Σᴰ→2^Q。每个 dp 保留条件与时长。DNF 守卫至少一个子句的正文字全在当前宏符号中、负文字全不在时启用。对 K≥1 个宏符号，运行 q₀…q_K 从初态开始，q_{k+1}∈δ(q_k,ŝ_k)。接受当且仅当存在运行及 κ∈[0,K] 使所有 k∈[κ,K] 都有 q_k∈F。允许 κ=K，等价于消费完整输入后终态接受。局部公式在区间成立等价于其诱导宏迹被接受。
+
+**D。** Fig.3(b) 中只看到 dp₁ 而一直缺少 dp₂ 的运行停在 q₁，拒绝。Example 4 的运行经过 q₁ 到达 q₃ 并消费完后接受。局部 AST 仅记录语法，缺少转移及接受集合。
+
+**P · Remark 2、Thm.2、App.A.1.1–A.2，pp.3、6–7。** 固定正整数时长、同一 AP 的非空有限迹上，dLTL 与 LTLf 定义相同语言。附录通过窗口展开及消去强 Next 证明双向表达力。Alg.3、式(7)(8)、Prop.2 对每个叶生成独立具体字母表 NFA，合取用同步积识别交集，Chop 用串接再消 ε 识别连接。这里的字母表为 2^AP。
+
+**E。** LLM 输出公式与映射。GST、DTA、规划交给确定性工具。语言等价不授权在式(2)中直接写 X。
+
+## 11. 输出接口
+
+**E。** 单一 JSON 包含 atomic_propositions、duration_assumptions、local_fragments、global_formula、complete_specification、explanation 和 uncertainties。complete_specification.phi 与 global_formula 相等，Psi 与 local_fragments 相等。标识符互异并避开保留字。局部输出可用唯一引用封装。结构通过、给定迹满足、意图匹配分别记录。
+
+## 12. Macro Trace, Macro Alphabet · 宏语义、论文示例和修正规则
+
+**P · Def.4 p.4。** DP_ℓ 为 ψ_ℓ 中出现的持久命题集合。同一区间同一位置，d₁⇒d₂ 当且仅当 φ₁⊨φ₂ 且 η₁≥η₂。d₁⊥d₂ 当且仅当 φ₁∧φ₂⊨⊥。互不冲突且双向都无蕴含时独立。
+
+**D。** ⟨p∧q,3⟩⇒⟨p,2⟩，逆向失败。⟨p,2⟩ 与 ⟨¬p,1⟩ 冲突，与 ⟨q,1⟩ 独立。生成时同时检查条件蕴含和时长方向。不同起点的窗口也可能重叠冲突。
+
+**P · Def.5–6、Alg.2、Remark 3，p.4。** Σᴰ_ℓ={S⊆DP_ℓ | S 内无冲突且对 DP_ℓ 内蕴含闭合}。对合法 I，ŝ_{ℓ,t}={d∈DP_ℓ | (σ,I,t)⊨d}。宏迹为 ŝ_{ℓ,s}…ŝ_{ℓ,e−1}，长度 e−s，位置 t 映为 t−s。每步列出所有当步开始且成立的窗口。
+
+**D。** 若 DP={a,b} 且 a⇒b、二者可同时成立，则 {a,b} 合法，{a} 缺少 b。冲突对不能同现。Remark 3 取 a=⟨p,2⟩、b=⟨¬p,1⟩，∅、{a}、{b} 都是合法字母。p p 诱导 {a} ∅。{a}{a} 末位越界，{a}∅{a}∅ 强制中间位置也有 a，{a}{b} 在位置 1 冲突。应以共同具体迹为依据。
+
+**P · Examples 1–4、式(4)、Figs.1–3。** AP={ap₁,…,ap₅}，记 d(i,n)=⟨apᵢ,n⟩。
+- ψ₁=◇d(1,2) ∧ ◇d(2,2)。
+- ψ₂=(¬ap₂ U d(3,3)) ∨ ◇d(3,5)。
+- ψ₃=◇(d(4,2) ∧ ◇⟨ap₅∧¬ap₄,2⟩)。
+- ϕ=(ψ₁∧(ψ₂▷ψ₃))▷[ψ₁,2]。Fig.1 全迹 [0,16)，切分 5、9、13。ψ₁ 的三次区间为 [0,9)、[9,13)、[13,16)，对应窗口对为 ([1,3),[4,6))、([9,11),[10,12))、([14,16),[13,15))。ψ₂ 在 [0,5) 的见证为 2。ψ₃ 在 [5,9) 使用 [5,7) 和 [7,9)，后者排除 ap₄。Example 4 仅投影 ψ₁ 的两个 dp，宏位置 1 和 4 分别激活第一、第二个 dp，其他位置为空。
+
+**E · Correction Rules。** 越界先判 dp 假再取否定。Until 左侧保持父区间右端。Chop 子段各用自己的右端。AND 保留各自见证。重复展开时逐次建立引用。宏符号应逐位置重算。以上示例供语义推理，人工审核的任务样例仍由独立集合管理。

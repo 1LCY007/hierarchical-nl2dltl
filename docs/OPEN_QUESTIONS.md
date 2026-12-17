@@ -5,15 +5,19 @@
 The [roadmap](NL2DLTL_ROADMAP.md) fixes the division of responsibilities.
 The following choices remain open.
 
+- How often does access to the full instruction cause a Group to duplicate
+  another block's requirements? How should evaluators detect omissions and
+  duplication when identical local identifiers occur across blocks?
+- How should a single-block failure affect later composition? Which partial
+  results can be reused when revising one block changes shared predicates?
 - Which Task Block boundaries preserve temporal scope, shared objects and
   negation? When should a block be split again because its requirements
   cannot be expressed by a single local formula?
 - Which original clauses and scene facts should accompany a block? How
   should the Manager distinguish precedence, interval composition, overlap,
   synchrony and resource constraints when a dependency ID alone is ambiguous?
-- Does repeating a local reference require distinct witnesses or allow reuse?
-  How should Global Tree leaves bind to Local Trees and shared predicates?
-  Which intervals govern conjuncts in each case?
+- Def. 3 gives each reference a distinct leaf. What representation will
+  preserve occurrence identity and shared atom bindings in the planner?
 - Which global construction method best preserves evidence and exposes
   unsupported relations? Compare Manager output, deterministic construction
   and model assistance on adjudicated examples.
@@ -26,10 +30,15 @@ evaluation of the [baseline and Agentic Harness](../nl2dltl_harness/docs/ARCHITE
 
 ## Semantics and verification
 
-- Which finite interval endpoints count toward a hold? Must its entire window
-  fit within the interval? Which Until witnesses are admissible near the end?
-- Can Chop operands use empty intervals or share the split position? How do
-  holds crossing the split affect satisfaction? Check all cases against the paper.
+**Paper Definition.** Sections 1.2 and 2.1.2 fix half-open boundaries,
+complete window containment and strong Until. See the [extended rules](NL2dLTL_MANUAL.md).
+
+**Open Question.** Appendix A.1.1 and Proposition 2 contain unresolved
+“Prop. ??” references. Page 5 has an editorial note and A.3 has only
+a heading. Confirm the intended cross-references and the planner interface
+with the authors. The definitions and examples above stand on their own.
+
+- How should candidate traces be grounded in observed robot states?
 - Which trace tests, counterexamples and independent human judgments can
   establish semantic fidelity beyond the structural validator?
 

@@ -1,4 +1,5 @@
 """Manager decomposition followed by one Group translation per TaskBlock."""
+from concurrent.futures import ThreadPoolExecutor
 from graphlib import TopologicalSorter
 import json
 from pathlib import Path
@@ -36,37 +37,52 @@ def manager(instruction, scene, config):
     return blocks, response['usage']
 
 
-def translate(instruction, scene, config, output_dir, *, memory=False, max_steps=8):
+def translate_block(block, instruction, scene, config, folder, *, memory=False, max_steps=8):
+    """Translate one block in an isolated conversation and return its local tree."""
+    request = (
+        'Translate only the listed Task Block into exactly one local dLTL formula named psi_1. '
+        'Set global_formula to psi_1 solely for the existing output schema. '
+        'Translate only requirements supported by the original instruction and scene. '
+        'The original instruction is context for this block. Defer all cross-block relations. '
+        'If a block is not locally expressible, report uncertainty and use True.\n'
+        + json.dumps({'original_instruction': instruction, 'block': block.to_dict()}, ensure_ascii=False)
+    )
+    result, trace = run_agent(request, config, folder, scene=scene, memory=memory, max_steps=max_steps)
+    entry = dict(block_id=block.block_id, status=result['status'], trace=trace.name)
+    spec = result['parsed_output']
+    if result['validation']['valid'] and spec['global_formula'] == 'psi_1' and list(spec['local_fragments']) == ['psi_1']:
+        formula = spec['local_fragments']['psi_1']
+        atoms = spec['atomic_propositions']
+        entry.update(formula=formula, local_tree=Parser(formula, atoms, {}).parse('local'),
+                     atoms=atoms, duration_assumptions=spec['duration_assumptions'],
+                     uncertainties=spec['uncertainties'])
+    elif result['status'] == 'complete':
+        entry.update(status='needs_review', reason='expected_one_local_formula')
+    return entry
+
+
+def translate(instruction, scene, config, output_dir, *, memory=False, max_steps=8, workers=1):
+    if workers < 1:
+        raise ValueError('workers must be positive')
     scene = scene_context(scene)
     folder = Path(output_dir) / uuid.uuid4().hex
     folder.mkdir(parents=True)
-    report = dict(status='incomplete', configuration=config.public(), task_blocks=[],
+    report = dict(status='incomplete', workers=workers, configuration=config.public(), task_blocks=[],
                   global_dependencies={}, local_results=[], semantic_verified=False)
     try:
         blocks, usage = manager(instruction, scene, config)
         report.update(task_blocks=[block.to_dict() for block in blocks], manager_usage=usage,
                       global_dependencies={block.block_id: list(block.depends_on) for block in blocks})
-        for block in blocks:
-            request = (
-                'Translate only the listed Task Block into exactly one local dLTL formula named psi_1. '
-                'Set global_formula to psi_1 solely for the existing output schema. '
-                'Translate only requirements supported by the original instruction and scene. '
-                'The original instruction is context for this block. Defer all cross-block relations. '
-                'If a block is not locally expressible, report uncertainty and use True.\n'
-                + json.dumps({'original_instruction': instruction, 'block': block.to_dict()}, ensure_ascii=False)
-            )
-            result, trace = run_agent(request, config, folder, scene=scene, memory=memory, max_steps=max_steps)
-            entry = dict(block_id=block.block_id, status=result['status'], trace=trace.name)
-            spec = result['parsed_output']
-            if result['validation']['valid'] and spec['global_formula'] == 'psi_1' and list(spec['local_fragments']) == ['psi_1']:
-                formula = spec['local_fragments']['psi_1']
-                atoms = spec['atomic_propositions']
-                entry.update(formula=formula, local_tree=Parser(formula, atoms, {}).parse('local'),
-                             atoms=atoms, duration_assumptions=spec['duration_assumptions'],
-                             uncertainties=spec['uncertainties'])
-            elif result['status'] == 'complete':
-                entry.update(status='needs_review', reason='expected_one_local_formula')
-            report['local_results'].append(entry)
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = [pool.submit(translate_block, block, instruction, scene, config, folder,
+                                   memory=memory, max_steps=max_steps) for block in blocks]
+            for block, future in zip(blocks, futures):
+                try:
+                    entry = future.result()
+                except Exception as exc:
+                    entry = dict(block_id=block.block_id, status='incomplete',
+                                 error_type=type(exc).__name__)
+                report['local_results'].append(entry)
         if all(entry['status'] == 'complete' for entry in report['local_results']):
             report['status'] = 'local_complete'
     except Exception as exc:

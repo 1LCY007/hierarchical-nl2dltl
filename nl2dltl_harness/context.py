@@ -4,14 +4,14 @@ from pathlib import Path
 from .retrieval import MemoryStore, approved, load_examples, rank
 
 ROOT = Path(__file__).resolve().parent
-PROMPT_VERSION = '0.2'
+PROMPT_VERSION = '0.3'
 CORE = '''Translate the instruction into D=(phi,Psi) with one complete JSON object.
 Do not invent durations or temporal constraints. Report missing information in uncertainties.
 Use positive integer holding steps only when supplied; do not convert physical time implicitly.
 not <p,n> differs from <not p,n>. Until constrains positions, not holding completion.
 Global AND shares an interval; CHOP expresses sequential interval composition.
-Paper semantics are provisional: interval endpoints, Until witness bounds and Chop
-boundaries remain unresolved. Report affected interpretations as uncertainties.
+On [s,e), require t+n <= e. Strong Until witnesses lie in [t,e).
+CHOP splits at s < b < e into [s,b) and [b,e). AND allows different witnesses.
 Do not map every dependency to CHOP. Use only the grammar below, with parentheses.
 State: True | atom | not state | (state AND state) | (state OR state).
 Local: True | <state,positive_integer> | not local | (local AND local) | (local U local).

@@ -177,7 +177,7 @@ class ToolBox:
                 return result
             if name in ('read_manual', 'search_knowledge'):
                 items = list(self.manual(args.get('section')))
-                result['qualification'] = 'Draft semantics. Endpoint, Until and Chop boundaries unresolved.'
+                result['qualification'] = 'main.pdf section 2.1 defines interval semantics. Distinguish project conventions.'
             else:
                 items = list(self.records(name, args))
             if 'query' in args:

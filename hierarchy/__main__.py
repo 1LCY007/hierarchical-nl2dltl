@@ -17,7 +17,10 @@ def main():
     parser.add_argument('--output-dir', type=Path, default=Path('runs'))
     parser.add_argument('--memory', action='store_true')
     parser.add_argument('--max-steps', type=int, default=8)
+    parser.add_argument('--workers', type=int, default=1, help='Concurrent Group translations')
     args = parser.parse_args()
+    if args.workers < 1:
+        parser.error('--workers must be positive')
     try:
         scene = scene_context(yaml.safe_load(args.scene.read_text(encoding='utf-8')))
         config = Config.from_env()
@@ -26,7 +29,7 @@ def main():
     except (OSError, ValueError, yaml.YAMLError):
         parser.error('Provide a valid scene, positive step limit and NL2DLTL provider environment.')
     report, path = translate(args.instruction, scene, config, args.output_dir,
-                             memory=args.memory, max_steps=args.max_steps)
+                             memory=args.memory, max_steps=args.max_steps, workers=args.workers)
     print(json.dumps({'status': report['status'], 'record': str(path)}, ensure_ascii=False))
     return 0 if report['status'] == 'local_complete' else 1
 

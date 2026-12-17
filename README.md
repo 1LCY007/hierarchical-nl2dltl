@@ -16,6 +16,12 @@ python -m nl2dltl_harness "Eventually hold p for at least 3 execution steps." --
 python -m pytest -q
 ```
 
+Use `--workers 2` on the hierarchy command to translate up to two blocks
+concurrently. The default is one. Each Group has its own conversation and
+trace. The report keeps Manager order and the original dependency IDs.
+Concurrency applies to translation only. Global scheduling and temporal
+composition remain research questions.
+
 The hierarchy command sends the instruction and selected scene facts to the
 configured provider. Reports are in ignored `runs/`. `local_complete`
 means every block returned one structurally checked local formula. Review

@@ -86,7 +86,7 @@ def test_pipeline_single_call_and_raw_preservation(tmp_path, output):
     record, path = run('Eventually hold p for 3 steps', client, Config(model='fake'), tmp_path)
     assert client.calls == 1
     assert record['validation']['valid']
-    assert json.loads(path.read_text())['usage']['prompt_tokens'] == 10
+    assert json.loads(path.read_text(encoding='utf-8'))['usage']['prompt_tokens'] == 10
     assert record['inference_latency_seconds'] >= 0
 
 
@@ -96,7 +96,7 @@ def test_invalid_response_preserved(tmp_path):
             return {'raw_response': '```json\n{"broken":}\n```'}
     record, path = run('p', Fake(), Config(), tmp_path)
     assert not record['validation']['valid']
-    assert record['raw_response'] == json.loads(path.read_text())['raw_response']
+    assert record['raw_response'] == json.loads(path.read_text(encoding='utf-8'))['raw_response']
     assert 'JSON parse' in record['validation']['errors'][0]
 
 
@@ -106,7 +106,7 @@ def test_failures_and_secrets(tmp_path):
             raise RuntimeError('sensitive-key')
     record, path = run('p', Fake(), Config(api_key='sensitive-key'), tmp_path)
     assert record['errors']
-    assert 'sensitive-key' not in path.read_text()
+    assert 'sensitive-key' not in path.read_text(encoding='utf-8')
     with pytest.raises(ValueError, match='requires'):
         OpenAIClient(Config()).generate([])
 

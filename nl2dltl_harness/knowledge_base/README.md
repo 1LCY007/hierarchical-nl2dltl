@@ -12,7 +12,7 @@ Use Markdown for explanations and instructions, JSONL for independently
 reviewed records and JSON for a small lookup table.
 
 The Extended Manual is a section view of the canonical [manual](../../docs/NL2dLTL_MANUAL.md)
-and [translation rules](../docs/TRANSLATION_RULES.md). ToolBox resolves the IDs directly from numbered headings and caches each file on first use. Preserve provisional
+and [translation rules](../docs/TRANSLATION_RULES.md). ToolBox resolves the IDs directly from numbered headings and caches each file on first use. Preserve source
 qualifications in every excerpt and avoid maintaining independent definitions.
 
 | Section ID | Source sections |
@@ -26,7 +26,7 @@ qualifications in every excerpt and avoid maintaining independent definitions.
 | local_global | 1, 5, 7, 11 |
 | duration_modeling | TRANSLATION_RULES.md and 9 |
 | translation_rules | 2, 10 and TRANSLATION_RULES.md |
-| special_cases | 12 and unresolved boundary notes in 4, 6, 8 |
+| special_cases | 12 and boundary rules in 4, 6, 8 |
 
 - `examples/approved_examples.jsonl` holds researcher-prepared Few-shot Examples.
   Reuse the baseline example fields plus provenance. Exclude pending illustrations.
@@ -60,3 +60,13 @@ and retain the review history. Record the snapshot version used by each run.
 Keep corrections out of general theory search so experiments with memory
 disabled cannot retrieve them through another tool. See the
 [tool contracts](../docs/TOOL_SPECIFICATION.md) for access boundaries.
+
+
+## Paper-grounded retrieval
+
+[Extended Manual](../../docs/NL2dLTL_MANUAL.md) labels P (Paper Definition),
+D (Mathematical Derivation), E (Engineering Convention) and Q (Open Question).
+Read `special_cases` for the semantic examples and deterministic Correction
+Rules in section 12. Read `translation_rules` for the GST/DTA boundary in
+section 10. These rules are independent of the human-reviewed memory store.
+The [audit](../../docs/SEMANTIC_AUDIT.md) lists remaining code and prompt work.

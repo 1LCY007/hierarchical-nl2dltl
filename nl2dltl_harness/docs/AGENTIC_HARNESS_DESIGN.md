@@ -1,9 +1,10 @@
 # Agentic Harness design
 
 See the [hierarchical roadmap](../../docs/NL2DLTL_ROADMAP.md) for the
-system boundary. This loop describes one translation call. The planned
-Group role can share the model and knowledge snapshot across blocks while
-keeping histories separate. Cross-block composition belongs outside the loop.
+system boundary. This loop describes one translation call. The Group
+adapter shares the model configuration across blocks. Each call creates
+a new conversation and tool executor. Each executor caches sources on first
+use. Freeze knowledge files for the duration of a comparison. Cross-block composition belongs outside the loop.
 
 The [implemented baseline](ARCHITECTURE.md) performs one
 generation. The implemented Harness Loop lets the same model acquire evidence
