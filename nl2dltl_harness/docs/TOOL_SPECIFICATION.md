@@ -16,9 +16,8 @@ Errors carry a code and concise diagnostic.
 | --- | --- |
 | `read_manual(section: string, query?: string)` | Resolve a known ID only. Return its section or focus on matching passages within it. |
 | `search_knowledge(query: string, limit: integer = 5)` | Return ranked passages across theory and translation rules with source locations. |
-| `search_examples(query: string, limit: integer = 3)` | Return relevant approved Few-shot Examples with provenance and tags. |
 | `search_memory(query: string, limit: integer = 3)` | Return only human-approved historical cases and corrections with review metadata. |
-| `lookup_duration(action: string, object: string)` | Match the action and object pair. Return value, unit, empirical or estimated origin and source. |
+| `lookup_duration(action: string, object: string)` | Match the action and object pair. Scene references return skill, object and seconds. Applicable measured observations take priority. |
 | `validate_formula(specification: object)` | Check the full JSON contract. Return valid, semantic_verified=false and errors with field path, message and token or character offset where available. |
 
 For example, after a search for "then", the agent could read `chop` and

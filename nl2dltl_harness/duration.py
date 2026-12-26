@@ -2,8 +2,10 @@
 import math
 import re
 
+from .scene_data import scene_id
 
-SCENE_FIELDS = ('environment', 'robots', 'skill_cost', 'skill_requirement', 'skill_aliases')
+
+SCENE_FIELDS = ('description', 'environment', 'robots', 'skill_cost', 'skill_requirement', 'skill_aliases')
 
 
 def scene_context(scene):
@@ -11,6 +13,8 @@ def scene_context(scene):
     if not isinstance(scene, dict):
         raise ValueError('Expected a scene mapping')
     data = {key: scene[key] for key in SCENE_FIELDS if scene.get(key) is not None}
+    if scene_id(scene):
+        data['scene_id'] = scene['scene_id']
     if not isinstance(data.get('robots'), list) or not data['robots']:
         raise ValueError('Expected robots with skill mappings')
     if any(not isinstance(r, dict) or not isinstance(r.get('skills'), dict)
@@ -23,6 +27,25 @@ def scene_context(scene):
 
 def text(value):
     return isinstance(value, str) and bool(value.strip())
+
+
+def check_references(rows):
+    """One positive reference in seconds per scene skill/object pair."""
+    if not isinstance(rows, list):
+        raise ValueError('Expected a list of reference times')
+    seen = set()
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != {'skill', 'object', 'seconds'}:
+            raise ValueError('Expected skill, object and seconds')
+        skill, obj, seconds = row['skill'], row['object'], row['seconds']
+        if not all(text(k) and k == k.strip() for k in (skill, obj)):
+            raise ValueError('Invalid skill or object')
+        if type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0:
+            raise ValueError('Seconds must be positive')
+        pair = skill.casefold(), obj.casefold()
+        if pair in seen:
+            raise ValueError('Duplicate skill and object')
+        seen.add(pair)
 
 
 def action_issues(actions, scene, spec, execution_atoms):

@@ -1,5 +1,6 @@
 """One OpenAI-compatible request, no retries or JSON repair."""
 import os
+import re
 from dataclasses import dataclass, field
 
 
@@ -23,6 +24,21 @@ class Config:
     def public(self):
         # Deliberately omit endpoint as well: custom URLs can contain credentials.
         return {key: getattr(self, key) for key in ('model', 'temperature', 'max_tokens', 'timeout')}
+
+
+def redact(value, config):
+    if isinstance(value, dict):
+        return {redact(k, config): '[REDACTED]' if re.fullmatch(
+            r'(?i)(api[_-]?key|authorization|password|secret|(?:access_|refresh_)?token)', str(k))
+                else redact(v, config) for k, v in value.items()}
+    if isinstance(value, list):
+        return [redact(v, config) for v in value]
+    if isinstance(value, str):
+        for secret in (config.api_key, config.endpoint):
+            if secret:
+                value = value.replace(secret, '[REDACTED]')
+        return re.sub(r'(?i)(bearer\s+|sk-)[\w.-]+', '[REDACTED]', value)
+    return value
 
 
 class OpenAIClient:

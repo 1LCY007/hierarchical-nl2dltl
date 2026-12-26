@@ -1,0 +1,10 @@
+id: intent-indoor-room
+description: |
+  Guests usually gather in the living room (living_room).
+  The coffee table (living_room_coffee_table) is the usual place for tabletop games and for serving guests.
+  Books normally belong on the living room bookshelf (living_room_bookshelf).
+  Board games and card games are usually stored on the storage shelf (storage_shelf).
+  Plates and packaged food are usually kept on the kitchen shelf (kitchen_shelf).
+  The kitchen counter (kitchen_counter) is a work surface for food preparation.
+  Clean mugs normally belong on the water bar shelf (water_bar_shelf).
+  The water bar counter (water_bar_counter) is the usual place to set down a mug beside the coffee machine.

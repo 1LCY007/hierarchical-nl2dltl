@@ -57,8 +57,6 @@ retrieving when the evidence suffices or the remaining gap requires review.
   `chop`. Supply a query to focus on a particular issue.
 - Use `search_knowledge` when you know the question but need to locate
   applicable definitions or translation rules.
-- Use `search_examples` to compare relevant Few-shot Examples. Check each
-  analogy against this instruction. Illustrations carry no proof of correctness.
 - Use `search_memory` for human-approved cases and corrections. Check their
   scope and provenance before applying them.
 - Use `lookup_duration` when action and object experience would help.

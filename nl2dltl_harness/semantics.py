@@ -13,13 +13,13 @@ def _bounds(trace, interval):
     return s, e
 
 
-def _local_tree(formula, trace, atoms):
+def _local_tree(formula, trace, atoms, level='local'):
     # Absent propositions may be false everywhere. Supply atoms to enforce a vocabulary.
     if atoms is None:
         atoms = set(re.findall(r'[A-Za-z_][A-Za-z_0-9]*', formula)) - RESERVED
     elif any(not v.issubset(atoms) for v in trace):
         raise ValueError('Valuation outside the declared vocabulary')
-    return Parser(formula, atoms, {}).parse('local')
+    return Parser(formula, atoms, {}).parse(level)
 
 
 def _holds(node, trace, t, end):
@@ -58,15 +58,29 @@ def evaluate_local(formula, trace, interval=None, position=None, *, atoms=None):
     return _holds(_local_tree(formula, trace, atoms), trace, t, e)
 
 
-def evaluate_global(formula, local_formulas, trace, interval=None, *, atoms=None):
-    """Interpret the supplied expression directly over small finite traces."""
+def evaluate_block(formula, trace, interval=None, *, atoms=None):
+    """Evaluate one Group result with inline local fragments at the block start."""
     start, end = _bounds(trace, interval)
-    fragments = {name: _local_tree(expr, trace, atoms) for name, expr in local_formulas.items()}
-    root = Parser(formula, {}, fragments).parse('global')
+    root = _local_tree(formula, trace, atoms, 'block')
+    return _compose(root, {}, trace, start, end)
+
+
+def _compose(root, fragments, trace, start, end):
+    # Nested CHOPs revisit the same subtree on the same candidate interval.
+    # Cache per evaluation only. Distinct occurrences still get independent cuts.
+    memo = {}
 
     def visit(node, s, e):
+        key = (id(node), s, e)
+        if key not in memo:
+            memo[key] = evaluate(node, s, e)
+        return memo[key]
+
+    def evaluate(node, s, e):
         if node['op'] == 'ref':
-            return _holds(fragments[node['name']], trace, s, e)
+            return visit(fragments[node['name']], s, e)
+        if node['op'] not in ('AND', 'CHOP'):
+            return _holds(node, trace, s, e)
         left, right = node['args']
         if node['op'] == 'AND':
             return visit(left, s, e) and visit(right, s, e)
@@ -75,3 +89,11 @@ def evaluate_global(formula, local_formulas, trace, interval=None, *, atoms=None
         raise FormulaError(node['op'])
 
     return visit(root, start, end)
+
+
+def evaluate_global(formula, local_formulas, trace, interval=None, *, atoms=None):
+    """Interpret the supplied expression directly over small finite traces."""
+    start, end = _bounds(trace, interval)
+    fragments = {name: _local_tree(expr, trace, atoms, 'block') for name, expr in local_formulas.items()}
+    root = Parser(formula, {}, fragments).parse('global')
+    return _compose(root, fragments, trace, start, end)

@@ -2,9 +2,11 @@
 # Four areas only: living_room, storage, kitchen, water_bar.
 # One guest request per objective; the Manager infers the arrangements.
 # Dirty serving/work surfaces hold clutter; supplies wait on clean shelves.
-task_description: |-
-  Guests will be arriving soon to play UNO. Please clean up the living room, then get the table ready.
-  Alice and Bob are hungry. Alice wants some apple pie, but Bob is allergic to apples. Carl is sleepy and would like a cup of coffee. Make sure everyone is satisfied.
+scene_id: intent-indoor-room
+description: >-
+  Three robots share a living room, a storage area, a kitchen and a water bar.
+  The living room contains the guest table and seating. Storage holds the game supplies.
+  The kitchen and water bar contain separate work surfaces and equipment.
 
 environment:
   areas:
@@ -216,12 +218,8 @@ environment:
   # One entry = one atomic task an ideal plan must contain. Entries are listed
   # in intended execution order and the steps of one objective stay consecutive;
   # navigation is not written as its own entry.
-# 2026-12-03 修订（甜点链路口径）：实物意图是给客厅的客人上甜点，真值就是四步——
-#   拿盘子 -> 盘子放客厅 -> 拿 apple pie -> apple pie 放客厅。
-#   T09 = 盘子送到客厅茶几（旧口径的「盘放厨房台面」不算完成）
-#   T11 = apple pie 送到客厅（不再要求「饼先落在盘上」；只要饼到客厅即达成）
-# 其他链路同样接受，例如 盘放台面 -> 饼上盘 -> 连盘端客厅：目标达成即算，
-# 只是多出若干 subtasks；判定看目标是否达成，不看步数多少。
+# Dessert delivery is evaluated at the living room table. T09 requires the plate there,
+# and T11 requires the pie there. Alternative intermediate steps may satisfy the same goal.
 intent_truth:
 - {task_id: T01, description: Pick the book from the living room coffee table, skill: pick, area: living_room, object: book}
 - {task_id: T02, description: Put the book on the living room bookshelf, skill: drop, area: living_room, object: book, target: living_room_bookshelf}

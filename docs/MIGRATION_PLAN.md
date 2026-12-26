@@ -9,11 +9,11 @@ allowlist. Paths on both sides are relative to the repository root.
 | nl2dltl_harness/examples/*, memory/*, knowledge_base/**/* | Same paths. Include only the existing Markdown and JSON/JSONL research assets. |
 | docs/NL2DLTL_ROADMAP.md, NL2dLTL_MANUAL.md, OPEN_QUESTIONS.md | Same paths. Amend status and links. |
 | manager_benchmark/model.py | hierarchy/task_blocks.py, retaining TaskBlock and its parsing helpers. |
-| manager_benchmark/prompts/two-to-group/{task_blocks_system,task_blocks_user,grouping_system,grouping_user}.yaml | hierarchy/prompts/ with identical filenames. The task block pair is active. |
-| manager_benchmark/prompts/group/{system,user}.yaml | hierarchy/prompts/group/ as references for action grounding. |
+| Translation instructions | Include the five YAML files and README under [prompts/](../prompts/README.md) with nl2dltl_harness/prompts.py. |
+| Historical grouping and subtask templates | Omit from the project and deployment package. |
 | manager_benchmark/README.md, docs/lag-spec.md | docs/history/{manager_benchmark,lag-spec}.md as historical references. |
 | manager_benchmark/lag/examples/intent-indoor-room-blocks.json | datasets/historical/intent-indoor-room-blocks.json. |
-| scene/Intent/intent-indoor-room.yaml | datasets/scenes/intent-indoor-room.yaml. Keep labels for evaluation and project out runtime inputs. |
+| scene/Intent/intent-indoor-room.yaml | datasets/scenes/intent-indoor-room/scene.yaml. Keep labels for evaluation and project out runtime inputs. |
 | tests/test_nl2dltl_agent.py, tests/test_nl2dltl_harness.py | Same paths. |
 
 Add hierarchy pipeline and CLI, independent requirements, ignore rules, an

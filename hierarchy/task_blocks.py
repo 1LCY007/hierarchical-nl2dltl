@@ -17,12 +17,9 @@ class TaskBlock:
     items: tuple[str, ...] = ()
     actions: tuple[str, ...] = ()
     locations: tuple[str, ...] = ()
-    goal: str | None = None
-    objects: tuple[str, ...] | None = None
-    missing_fields: tuple[str, ...] = ()
 
     def to_dict(self) -> dict:
-        data = {
+        return {
             "block_id": self.block_id,
             "description": self.description,
             "required_areas": list(self.required_areas),
@@ -31,11 +28,6 @@ class TaskBlock:
             "actions": list(self.actions),
             "locations": list(self.locations),
         }
-        if self.goal is not None:
-            data["goal"] = self.goal
-        if self.objects is not None:
-            data["objects"] = list(self.objects)
-        return {key: value for key, value in data.items() if key not in self.missing_fields}
 
 
 def _require_str(raw: dict, key: str, where: str) -> str:
@@ -90,7 +82,7 @@ def _flatten_task_blocks(raw: list) -> list:
     return flat
 
 
-def parse_task_blocks(data, *, area_ids: set[str], enriched: bool = False) -> list[TaskBlock]:
+def parse_task_blocks(data, *, area_ids: set[str]) -> list[TaskBlock]:
     """Parse ``{"task_blocks": [...]}`` emitted by the Manager stage.
 
     中文：只校验结构与非空，不要求任务块覆盖所有区域；区域必须是场景合法
@@ -128,10 +120,6 @@ def parse_task_blocks(data, *, area_ids: set[str], enriched: bool = False) -> li
                 f"task block {block_id}: unknown block dependency(ies) {unknown_deps}")
         if block_id in deps:
             raise SchemaError(f"task block {block_id}: depends on itself")
-        goal = item.get("goal") if enriched else None
-        if goal is not None and not isinstance(goal, str):
-            raise SchemaError(f"{block_id}: goal must be text")
-        optional_lists = ("items", "actions", "locations", "required_areas", "depends_on")
         blocks.append(TaskBlock(
             block_id=block_id,
             description=_require_str(item, "description", block_id),
@@ -140,10 +128,5 @@ def parse_task_blocks(data, *, area_ids: set[str], enriched: bool = False) -> li
             items=_as_str_list(item.get("items"), "items", block_id),
             actions=_as_str_list(item.get("actions"), "actions", block_id),
             locations=_as_str_list(item.get("locations"), "locations", block_id),
-            goal=goal.strip() if goal else None,
-            objects=(_as_str_list(item["objects"], "objects", block_id)
-                     if enriched and item.get("objects") is not None else None),
-            missing_fields=(tuple(k for k in optional_lists if item.get(k) is None)
-                            if enriched else ()),
         ))
     return blocks

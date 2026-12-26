@@ -1,0 +1,17 @@
+id: group.stage2
+version: "1.0"
+description: Resolve execution seconds for every action using the supplied evidence.
+
+content: |
+  # Stage objective
+  Determine execution time for each action from Stage 1. Keep all actions and relations unchanged.
+
+  # Evidence
+  Copy seconds exactly for every non-null entry in evidence. The Harness prioritizes explicit
+  user times, applicable measured durations and then reference times. Only estimate seconds
+  from the task and scene when evidence is null. Never fabricate execution history.
+
+  # Output
+  Return only a durative_propositions array. Include each action exactly once with its exact
+  proposition_id, a positive numeric estimated_execution_time_s and a brief basis string.
+  The Harness computes ceil(seconds / step_seconds).

@@ -6,6 +6,7 @@ __pycache__/
 .env.*
 !.env.example
 runs/
+datasets/scenes/*/memory/*.jsonl
 output/
 llm_client/
 *.pem

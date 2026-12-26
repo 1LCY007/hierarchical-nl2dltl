@@ -1,8 +1,35 @@
 # NL2dLTL Knowledge Base
 
-The [Core Manual](core/CORE_MANUAL.md) loads in both agent modes. The running
-[baseline](../docs/ARCHITECTURE.md) still reads its original manual,
-example library and memory store. No migration or trust upgrade has occurred.
+The [Core Manual](core/CORE_MANUAL.md) loads in both agent modes. The standalone
+[baseline](../docs/ARCHITECTURE.md) uses its own context builder.
+
+## Manager retrieval
+
+The structured Manager reads [manager.yaml](manager.yaml) with the shared ToolBox.
+The shared file contains only core rules. Scene priors and examples live in the
+[dataset directories](../../datasets/README.md). The Manager and Group Stage 1 share the scene prior. Scene facts and available skills come directly from the selected
+scene. The [integration report](../../docs/MANAGER_INTEGRATION.md) covers the protocol
+and evidence recorded in each run.
+
+## Structured Group retrieval
+
+See [inventory and provenance](INVENTORY.md) and [live verification](../docs/KNOWLEDGE_LIVE.md).
+The following structured paths supplement the original baseline layout.
+
+- Stage 1 uses `search_tasks` for short keywords and `query_skill` for available skills or aliases.
+  The JSONL task and skill files contain optional draft references. Check current scene objects,
+  interactions, explicit constraints and block scope before using any suggestion.
+- Stage 2 uses explicit user times first, then applicable measured observations, reference
+  times and finally a model estimate. Each scene reference contains only `skill`, `object`
+  and positive `seconds`. Edit it in the [scene library](../../datasets/README.md).
+  Keep measured observations with their provenance in the shared duration database.
+- Stage 3 can request `read_manual(section="independent_witnesses")` for the published
+  semantics. The exact section selector takes precedence over free text.
+- The scene's `examples.jsonl` supplies an input preset for the GUI and CLI.
+  Neither the Manager nor the Group retrieves demonstration answers.
+- corrections.jsonl is an engineering checklist keyed by validation code and recovery stage.
+  Matching draft guidance accompanies feedback or a duration miss. It grants no approval and
+  never changes rollback decisions. The separate human-reviewed memory store remains opt-in.
 
 ## Runtime layout
 
@@ -28,23 +55,18 @@ qualifications in every excerpt and avoid maintaining independent definitions.
 | translation_rules | 2, 10 and TRANSLATION_RULES.md |
 | special_cases | 12 and boundary rules in 4, 6, 8 |
 
-- `examples/approved_examples.jsonl` holds researcher-prepared Few-shot Examples.
-  Reuse the baseline example fields plus provenance. Exclude pending illustrations.
-- `memory/approved_cases.jsonl` and `memory/correction_rules.md` hold Persistent
-  Memory from reviewed runs. Keep candidate outputs in run logs. A human checks
-  the interpretation, edits or rejects it, and explicitly publishes an approved
-  record or rule with ID, source run, reviewer and date. Require human approval
-  even for formally validated material. Filter before ranking. No inference tool
-  writes to either collection.
+- Persistent memory is stored under `datasets/scenes/<scene_id>/memory/`.
+  The GUI saves pending records in `drafts.jsonl` and reviewed records in `approved_cases.jsonl`.
+  Only human-approved records from the current scene are eligible for opt-in retrieval.
+  Stage 0 is the Manager and stages 1 through 3 belong to the Group.
+  See the [GUI workflow](../../docs/MANAGER_INTEGRATION.md#编辑知识和提炼记忆).
 - `duration/duration_database.json` holds Duration Knowledge as a list of
   records with ID, action, object, value, unit, origin and source. Preserve
   conflicting observations separately. Lookup provides action experience only.
 
-Use one JSON object per line in the JSONL files. For corrections put one
-JSON object in each fenced json block. Memory entries require nonempty
+Use one JSON object per line in the JSONL files. Memory entries require nonempty
 string fields `id`, `content`, `reviewer`, `date`, `source_run` and
-`validation_status` equal to `human_approved`. Examples follow the baseline
-approval gate. Each loaded file gets a SHA-256 digest of its decoded text.
+`validation_status` equal to `human_approved`. Each loaded file gets a SHA-256 digest of its decoded text.
 
 ## Review and retrieval policy
 

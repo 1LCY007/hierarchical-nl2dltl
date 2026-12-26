@@ -5,8 +5,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 APPROVED = {'human_approved', 'formally_validated'}
-EXAMPLE_FIELDS = {'id', 'natural_language', 'atomic_propositions', 'duration_information',
-                  'local_fragments', 'global_formula', 'explanation', 'tags', 'validation_status'}
 
 
 def words(text):
@@ -21,28 +19,6 @@ def rank(records, query, limit=4):
 
 def approved(record):
     return record.get('validation_status') in APPROVED and bool(record.get('provenance'))
-
-
-def load_examples(path):
-    records = json.loads(Path(path).read_text(encoding='utf-8'))
-    seen = set()
-    for record in records:
-        if not EXAMPLE_FIELDS <= record.keys():
-            raise ValueError('example missing required fields')
-        if record['id'] in seen:
-            raise ValueError('duplicate example id')
-        seen.add(record['id'])
-        for key in ('atomic_propositions', 'duration_information', 'local_fragments'):
-            if not isinstance(record[key], dict):
-                raise ValueError(f'example {key} must be an object')
-        if not isinstance(record['tags'], list) or any(not isinstance(t, str) for t in record['tags']):
-            raise ValueError('example tags must be strings')
-        for key in ('id', 'natural_language', 'global_formula', 'explanation'):
-            if not isinstance(record[key], str) or not record[key]:
-                raise ValueError(f'example {key} must be a nonempty string')
-        if record['validation_status'] not in APPROVED | {'pending', 'rejected'}:
-            raise ValueError('unknown example validation_status')
-    return records
 
 
 class MemoryStore:

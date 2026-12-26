@@ -1,0 +1,47 @@
+id: group.stage1
+version: "1.0"
+description: Identify necessary skill invocations and dependencies within one task block.
+
+content: |
+  # Stage objective
+  Identify the required atomic actions and their dependencies. Do not generate formulas.
+  Model only execution. Assign one stable proposition_id per necessary skill invocation.
+
+  # Knowledge retrieval
+  For a matching task, call search_tasks with short keywords and query_skill for the relevant
+  skill. Draft patterns are optional. Never copy an action, object or order solely from a pattern.
+
+  # Actions
+  Use exact scene names. Set location to an area ID. For mop, use the area as object.
+  Include target for drop and pour. For repeated picks of one item in the same area,
+  supply the actual source_fixture for each pick. For an explicit time, copy the exact
+  number and unit substring from the original instruction into duration_quote.
+  For transport, link the required pick and drop by finish_to_start.
+
+  # Dependencies
+  Keep all necessary internal dependencies. Attach transfer prerequisites only to affected
+  actions. Never infer order from list position or a typical workflow. Omit transitive
+  closure and independent pairs. Use an empty relations array when no ordering is required.
+  - finish_to_start permits the successor to start at or after completion of the predecessor.
+  - start_to_start permits it to start at or after the predecessor starts, with no required overlap.
+  For ambiguous dependencies, synchronization, required overlap, repetition, exclusion,
+  alternatives or unsupported conditions, report issue unresolved with the original clause
+  and reason. Never silently discard a constraint.
+
+  # Output
+  Return arrays actions and relations. Each action requires string fields proposition_id,
+  skill, object and location. Each relation requires predecessor and successor action IDs
+  and type. Every listed action must be required.
+
+sections:
+  global_context: |
+    # Scene and block boundaries
+    Only incoming FS dependencies supply completed inputs. Incoming SS means the predecessor
+    has started. Check fixture_interactions and the requested destination. Use the containing
+    area for pick and drop, with the receiving fixture in drop.target. Consult query_environment
+    for missing fixture information. Use the actual initial state for current locations.
+    Priors describe customs and cannot create tasks. Skip cleaning already clean items.
+    Reassess obstructions after incoming FS outcomes. Once a predecessor removes an item,
+    storing it and cleaning the vacated surface have no inherent ordering.
+    Avoid repeating predecessor work. Acquisition ending with a held item needs pick only.
+    Placement of an already held item needs drop only. Preserve internal FS for composition.

@@ -1,0 +1,29 @@
+id: group.stage3
+version: "1.0"
+description: Express the block plan with the approved action IDs and duration steps.
+
+content: |
+  # Stage objective
+  Translate the supplied plan using the exact IDs and steps in allowed_holds.
+  Consult read_manual using the exact section names from rule_sections.
+  Follow the selected output contract even if a manual describes another response format.
+
+  # Formula construction
+  Use (True U <id,d>) for an eventual action.
+  For every SS relation from A to B use (not <B,1> U (<A,dA> AND (True U <B,dB>))).
+  Keep the one-step guard. Supply local expressions only. Never add a global task
+  formula, a dependency proposition or a True placeholder.
+
+sections:
+  fragments: |
+    # Output for a block with FS
+    Return only local_fragments and ss_constraints in a JSON object. Map every exact action
+    ID to its eventual formula in local_fragments, including independent and SS actions.
+    Supply ss_constraints as an array of SS formula strings in plan.ss order.
+    The Harness composes the fragments with CHOP according to plan.fs.
+
+  formula: |
+    # Output for a block without FS
+    Return only the string field local_formula in a JSON object. Conjoin one SS clause
+    per plan.ss relation and one eventual per plan.eventual_ids ID. Parenthesize binary
+    operators. Include no extra terms.

@@ -33,7 +33,8 @@ class Parser:
 
     def expr(self, level):
         left = self.unary(level)
-        operators = {'state': {'AND', 'OR'}, 'local': {'AND', 'U'}, 'global': {'AND', 'CHOP'}}[level]
+        operators = {'state': {'AND', 'OR'}, 'local': {'AND', 'U'},
+                     'block': {'AND', 'U', 'CHOP'}, 'global': {'AND', 'CHOP'}}[level]
         while self.peek() in operators:
             operator = self.take()
             left = {"op": operator, "args": [left, self.unary(level)]}
@@ -52,7 +53,7 @@ class Parser:
         elif token == 'True' and level != 'global':
             self.take()
             return {'op': 'True'}
-        elif token == '<' and level == 'local':
+        elif token == '<' and level in ('local', 'block'):
             self.take()
             state = self.expr('state')
             self.take(',')
@@ -73,6 +74,15 @@ class Parser:
         tree = self.expr(level)
         if self.peek() is not None:
             raise FormulaError(f'token {self.i}: unexpected {self.peek()!r} in {level} formula')
+        if level == 'block':
+            # Inline notation for a composition tree over ordinary local fragments.
+            pending = [(tree, True)]
+            while pending:
+                node, composition = pending.pop()
+                if node['op'] == 'CHOP' and not composition:
+                    raise FormulaError('CHOP cannot occur inside a local Until or negation')
+                outer = composition and node['op'] in ('AND', 'CHOP')
+                pending.extend((arg, outer) for arg in node.get('args', []))
         return tree
 
 
@@ -96,7 +106,8 @@ def validate(output):
         if not mapping:
             errors.append(f'{key}: must not be empty')
         for name, value in mapping.items():
-            if not re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]*', name) or name in RESERVED:
+            if (not isinstance(name, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z_0-9]*', name)
+                    or name in RESERVED or re.fullmatch(r'edge_?[0-9]+', name, re.I)):
                 errors.append(f'{key}.{name}: invalid or reserved identifier')
             if not isinstance(value, str) or not value.strip():
                 errors.append(f'{key}.{name}: required nonempty string')
@@ -107,7 +118,7 @@ def validate(output):
             errors.append(f'{key}: items must be strings')
     for name, formula in locals_.items():
         try:
-            Parser(formula, atoms, locals_).parse('local')
+            Parser(formula, atoms, locals_).parse('block')
         except (FormulaError, RecursionError) as exc:
             errors.append(f'local_fragments.{name}: {exc}')
     try:

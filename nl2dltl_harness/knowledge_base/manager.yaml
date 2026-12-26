@@ -1,0 +1,25 @@
+core: |
+  One block is one local formula input. Describe an outcome or meaningful phase, scope, recipients,
+  items, quantities, source/destination and exact explicit time clauses. No robot, atomic skill list,
+  estimates, waits, propositions or formulas. Use only scene capabilities. Initial state is data.
+  One block covers one independently meaningful objective, including its internal prerequisites.
+  Internal FS, SS and independent branches belong to the Group. Its block formula may contain CHOP
+  between local fragments. Preserve the user's ordering language in the block description.
+  Split only at separately requested outcomes, distinct recipients or meaningful external boundaries.
+  Do not create a block per action, intermediate state, room transition or FS edge.
+  An SS predecessor has only started. Its outputs cannot yet be assumed.
+  Include necessary prerequisites supported by the scene. Preserve negative constraints and
+  unresolved choices verbatim. Do not assume that a restriction has been satisfied without evidence.
+  Do not duplicate work in other blocks. Use global edges only between whole objectives.
+  Omit independent pairs. No order from enumeration or shared rooms. A local AND shares an interval
+  and does not synchronize. Independent blocks may later use global AND.
+  finish_to_start means start(B) >= end(A). Use for explicit 'finish before', 'then', or necessary
+  material prerequisites. Represent serial phases by CHOP alone. A planner must enforce actual intervals.
+  One block supplies one complete psi, possibly containing CHOP. The global formula combines those
+  names with AND and CHOP only. Never turn a dependency into an extra formula name or proposition.
+  start_to_start means start(B) >= start(A), equality allowed, no overlap required. Keep cross-block SS
+  in global_dependencies for review. Never convert it to AND or CHOP or omit it to obtain a formula.
+  No redundant transitive edges. Quote an exact contiguous substring of the original task as evidence
+  for each edge. For inferred prerequisites also explain the scene-based inference. If unclear,
+  unsupported, simultaneous, or impossible, preserve clause and reason in unresolved. Never guess
+  independence for an uncertain relation. Review for omissions, duplicate goals and accidental serialization.

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>dLTL · 任务翻译回放</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f5;color:#192e32;font:15px/1.6 system-ui,'Microsoft YaHei',sans-serif}
+main{width:min(1150px,94%);margin:28px auto}
+header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:18px}
+h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-.5px}h2{font-size:16px;margin:0 0 10px}
+small,.hint{font-size:13px;color:#526a71}
+button,label,select{font:inherit;cursor:pointer;border:1px solid #c3d3d1;border-radius:7px;background:white;color:inherit;padding:7px 13px}
+button:hover,label:hover{background:#e5f2ef}
+button[aria-pressed=true]{color:white;background:#086862;border-color:#086862}
+label:focus-within,button:focus-visible{outline:3px solid #da9a54}
+input[type=file]{position:absolute;width:1px;opacity:0}
+article,aside,details{background:#fff;border:1px solid #dbe5e3;border-radius:12px;padding:19px;margin-bottom:14px;min-width:0;overflow-wrap:anywhere}
+.columns{display:grid;grid-template-columns:minmax(275px,33%) minmax(0,1fr);gap:14px}
+#blocks button{text-align:left;width:100%;display:block;margin-bottom:8px;padding:11px;font-size:14px}
+#blocks button strong{display:block;margin-bottom:3px}
+#stats{font-size:13px;color:#49626a;margin-top:12px}
+pre{padding:15px;background:#143339;color:#b9f5dc;border-radius:8px;white-space:pre-wrap;font:15px/1.7 Consolas,monospace}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
+th,td{border-bottom:1px solid #e6edec;padding:8px 5px}
+td:first-child,code{font-family:Consolas,monospace;color:#086862}
+.edges{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.edges span{background:#e5f3ed;color:#155a54;border-radius:5px;padding:4px 9px;font:14px/1.6 Consolas,monospace}
+#review{background:#fff6e6;border-color:#f3d39b;color:#754415}
+#review p{margin-top:7px}
+summary{cursor:pointer;font-weight:600}
+.track{background:repeating-linear-gradient(90deg,#f1f4f4 0 calc(10% - 1px),#dbe4e2 calc(10% - 1px) 10%);height:28px;border-radius:5px;margin:8px 0;overflow:hidden}
+.bar{display:block;text-align:center;font-weight:bold;background:#086862;color:white;height:100%}
+#second{width:20%;background:#4e5e9b}
+#check{font-weight:600}
+#error{color:#953f1d}
+@media(max-width:790px){.columns{grid-template-columns:1fr}main{margin-top:15px}article,aside{padding:14px}td{font-size:12px}}
+</style>
+<main>
+<header><div><small>Hierarchical NL2dLTL　/　只读回放</small><h1>从自然语言到局部公式</h1></div>
+<nav id="cases" aria-label="示例"><label>打开 hierarchy.json<input type="file" id="file" accept=".json"></label></nav></header>
+<p id="error" role="alert"></p>
+<article><h2>输入指令</h2><p id="task"></p><div id="stats"></div></article>
+<details open><summary>FS 和 SS 有什么区别？</summary>
+<div class="row" style="margin-top:12px"><span>示意时间线 · A 从第 2 秒执行到第 7 秒</span>
+<label>B 起点 <input type="range" id="slider" min="0" max="8" value="4"> <output id="value"></output></label>
+<span id="check" aria-live="polite"></span></div>
+<div class="track"><span class="bar" style="margin-left:20%;width:50%">A</span></div>
+<div class="track"><span class="bar" id="second">B</span></div>
+<p class="hint">FS（Finish-to-Start）要求 B 等 A 完成。SS（Start-to-Start）只要求 B 不早于 A 开始，允许同起或错开。独立时均可。拖动仅演示时间约束，不代表实际调度。</p>
+</details>
+<div class="columns">
+<aside><h2>Manager · 跨块依赖</h2><div id="global"></div><p id="evidence" class="hint"></p>
+<h2 style="margin-top:20px">任务块</h2><div id="blocks"></div></aside>
+<article id="group"><h2 id="title"></h2>
+<p id="description"></p><div id="local"></div>
+<table><thead><tr><th>命题</th><th>动作与对象</th><th>位置</th><th>步数</th><th>时长来源</th></tr></thead><tbody id="actions"></tbody></table>
+<h2 style="margin-top:20px">局部公式</h2><pre id="formula"></pre>
+<p class="hint">CHOP 划分前后两个满足区间，AND 允许分支在同一区间内分别满足。真实动作的完整执行区间仍需规划器检查。</p>
+<p id="timing" class="hint"></p></article>
+</div>
+<article id="review"><h2>待审核</h2><div id="issues"></div></article>
+<footer class="hint" id="ref"></footer>
+</main>
+<script>
+const samples = [{"instruction":"Guests will be arriving soon to play UNO. Please clean up the living room, then get the table ready. Alice and Bob are hungry. Alice wants some apple pie, but Bob is allergic to apples. Carl is sleepy and would like a cup of coffee. Make sure everyone is satisfied.","global_dependencies":[{"predecessor":"B1","successor":"B2","type":"finish_to_start","evidence":"clean up the living room, then get the table ready","basis":"explicit","reason":"The instruction explicitly orders living room cleanup before getting the table ready."}],"unresolved":[{"evidence":"get the table ready","reason":"The specific table is not named; living_room_coffee_table is assumed as the common game and serving table."},{"evidence":"Alice and Bob are hungry. Alice wants some apple pie, but Bob is allergic to apples.","reason":"It is not explicitly stated whether the apple pie is safe for Bob or whether the sealed apple-free can is intended for him; the can is assigned to Bob as the only apple-free food."},{"evidence":"Carl is sleepy and would like a cup of coffee.","reason":"The coffee machine's operation and coffee supply are not detailed; the available pour skill is assumed to dispense coffee."}],"status":"needs_review","totals":{"api_calls":25,"tool_calls":48,"input_tokens":62211,"output_tokens":3634},"elapsed_seconds":18.99804679999943,"id":"7522bb4c42374b9ab85a840c78e94635","task_blocks":[{"block_id":"B1","description":"Clean up the living room: clear the book from the living_room_coffee_table, store it on the living_room_bookshelf, clean the living_room_coffee_table and living_room_sofa, and mop the dirty living_room floor."},{"block_id":"B2","description":"Get the table ready for UNO: retrieve the boxed UNO from the storage_shelf and place it on the living_room_coffee_table."},{"block_id":"B3","description":"Serve Alice a portion of apple pie on the clean plate at the living_room_coffee_table, retrieving the apple_pie and plate from the kitchen_shelf."},{"block_id":"B4","description":"Serve Bob the sealed apple_free_can directly at the living_room_coffee_table, retrieving it from the kitchen_shelf without opening it."},{"block_id":"B5","description":"Prepare a cup of coffee using the clean mug from the water_bar_shelf and the coffee_machine, then serve it to Carl at the living_room_coffee_table."}],"local_results":[{"block_id":"B1","formula":"((((True U \u003cg1_p1,3>) CHOP ((True U \u003cg1_p2,4>) AND (True U \u003cg1_p3,18>))) AND (True U \u003cg1_p4,30>)) AND (True U \u003cg1_p5,45>))","atoms":{"g1_p1":{"proposition_id":"g1_p1","skill":"pick","object":"book","location":"living_room","source_fixture":"living_room_coffee_table"},"g1_p2":{"proposition_id":"g1_p2","skill":"drop","object":"book","location":"living_room","target":"living_room_bookshelf"},"g1_p3":{"proposition_id":"g1_p3","skill":"clean","object":"living_room_coffee_table","location":"living_room"},"g1_p4":{"proposition_id":"g1_p4","skill":"clean","object":"living_room_sofa","location":"living_room"},"g1_p5":{"proposition_id":"g1_p5","skill":"mop","object":"living_room","location":"living_room"}},"relations":[{"predecessor":"g1_p1","successor":"g1_p2","type":"finish_to_start"},{"predecessor":"g1_p1","successor":"g1_p3","type":"finish_to_start"}],"metrics":{"api_calls":5,"tool_calls":12,"input_tokens":14024,"output_tokens":671,"total_seconds":8.820378399999754,"stage_seconds":[3.9795793000012054,1.743805699999939,3.096882200003165]},"status":"complete","duration_assumptions":{"durative_propositions":[{"proposition_id":"g1_p1","source":"prior_estimation","duration_steps":3},{"proposition_id":"g1_p2","source":"prior_estimation","duration_steps":4},{"proposition_id":"g1_p3","source":"prior_estimation","duration_steps":18},{"proposition_id":"g1_p4","source":"prior_estimation","duration_steps":30},{"proposition_id":"g1_p5","source":"prior_estimation","duration_steps":45}]}},{"block_id":"B2","formula":"((True U \u003cg2_p1,4>) CHOP (True U \u003cg2_p2,4>))","atoms":{"g2_p1":{"proposition_id":"g2_p1","skill":"pick","object":"uno","location":"storage","source_fixture":"storage_shelf"},"g2_p2":{"proposition_id":"g2_p2","skill":"drop","object":"uno","location":"living_room","target":"living_room_coffee_table"}},"relations":[{"predecessor":"g2_p1","successor":"g2_p2","type":"finish_to_start"}],"metrics":{"api_calls":5,"tool_calls":7,"input_tokens":11162,"output_tokens":406,"total_seconds":8.468372400002409,"stage_seconds":[3.6376874999987194,1.8322418999996444,2.9983491000020877]},"status":"complete","duration_assumptions":{"durative_propositions":[{"proposition_id":"g2_p1","source":"prior_estimation","duration_steps":4},{"proposition_id":"g2_p2","source":"prior_estimation","duration_steps":4}]}},{"block_id":"B3","formula":"(((True U \u003cg3_p1,4>) CHOP (True U \u003cg3_p2,5>)) AND ((True U \u003cg3_p3,6>) CHOP (True U \u003cg3_p4,6>)))","atoms":{"g3_p1":{"proposition_id":"g3_p1","skill":"pick","object":"plate","location":"kitchen","source_fixture":"kitchen_shelf"},"g3_p2":{"proposition_id":"g3_p2","skill":"drop","object":"plate","location":"living_room","target":"living_room_coffee_table"},"g3_p3":{"proposition_id":"g3_p3","skill":"pick","object":"apple_pie","location":"kitchen","source_fixture":"kitchen_shelf"},"g3_p4":{"proposition_id":"g3_p4","skill":"drop","object":"apple_pie","location":"living_room","target":"living_room_coffee_table"}},"relations":[{"predecessor":"g3_p1","successor":"g3_p2","type":"finish_to_start"},{"predecessor":"g3_p3","successor":"g3_p4","type":"finish_to_start"}],"metrics":{"api_calls":4,"tool_calls":9,"input_tokens":9757,"output_tokens":569,"total_seconds":7.534999100000277,"stage_seconds":[4.265998699996999,1.9075833999995666,1.361340499999642]},"status":"complete","duration_assumptions":{"durative_propositions":[{"proposition_id":"g3_p1","source":"prior_estimation","duration_steps":4},{"proposition_id":"g3_p2","source":"prior_estimation","duration_steps":5},{"proposition_id":"g3_p3","source":"prior_estimation","duration_steps":6},{"proposition_id":"g3_p4","source":"prior_estimation","duration_steps":6}]}},{"block_id":"B4","formula":"((True U \u003cg4_p1,3>) CHOP (True U \u003cg4_p2,3>))","atoms":{"g4_p1":{"proposition_id":"g4_p1","skill":"pick","object":"apple_free_can","location":"kitchen","source_fixture":"kitchen_shelf"},"g4_p2":{"proposition_id":"g4_p2","skill":"drop","object":"apple_free_can","location":"living_room","target":"living_room_coffee_table"}},"relations":[{"predecessor":"g4_p1","successor":"g4_p2","type":"finish_to_start"}],"metrics":{"api_calls":5,"tool_calls":7,"input_tokens":11018,"output_tokens":391,"total_seconds":8.271623799999361,"stage_seconds":[3.6887134999997215,1.8332492999979877,2.7495840000010503]},"status":"complete","duration_assumptions":{"durative_propositions":[{"proposition_id":"g4_p1","source":"prior_estimation","duration_steps":3},{"proposition_id":"g4_p2","source":"prior_estimation","duration_steps":3}]}},{"block_id":"B5","formula":"((((((True U \u003cg5_p1,4>) CHOP (True U \u003cg5_p2,4>)) AND (True U \u003cg5_p3,2>)) CHOP (True U \u003cg5_p4,9>)) CHOP (True U \u003cg5_p5,4>)) CHOP (True U \u003cg5_p6,5>))","atoms":{"g5_p1":{"proposition_id":"g5_p1","skill":"pick","object":"mug","location":"water_bar","source_fixture":"water_bar_shelf"},"g5_p2":{"proposition_id":"g5_p2","skill":"drop","object":"mug","location":"water_bar","target":"water_bar_counter"},"g5_p3":{"proposition_id":"g5_p3","skill":"open","object":"coffee_machine","location":"water_bar"},"g5_p4":{"proposition_id":"g5_p4","skill":"pour","object":"coffee_machine","location":"water_bar","target":"mug"},"g5_p5":{"proposition_id":"g5_p5","skill":"pick","object":"mug","location":"water_bar","source_fixture":"water_bar_counter"},"g5_p6":{"proposition_id":"g5_p6","skill":"drop","object":"mug","location":"living_room","target":"living_room_coffee_table"}},"relations":[{"predecessor":"g5_p1","successor":"g5_p2","type":"finish_to_start"},{"predecessor":"g5_p2","successor":"g5_p4","type":"finish_to_start"},{"predecessor":"g5_p3","successor":"g5_p4","type":"finish_to_start"},{"predecessor":"g5_p4","successor":"g5_p5","type":"finish_to_start"},{"predecessor":"g5_p5","successor":"g5_p6","type":"finish_to_start"}],"metrics":{"api_calls":5,"tool_calls":13,"input_tokens":13683,"output_tokens":834,"total_seconds":7.01493919999848,"stage_seconds":[4.166046899998037,1.6577378000001772,1.1910574000030465]},"status":"complete","duration_assumptions":{"durative_propositions":[{"proposition_id":"g5_p1","source":"prior_estimation","duration_steps":4},{"proposition_id":"g5_p2","source":"prior_estimation","duration_steps":4},{"proposition_id":"g5_p3","source":"prior_estimation","duration_steps":2},{"proposition_id":"g5_p4","source":"prior_estimation","duration_steps":9},{"proposition_id":"g5_p5","source":"prior_estimation","duration_steps":4},{"proposition_id":"g5_p6","source":"prior_estimation","duration_steps":5}]}}]},{"instruction":"Two independent goals: clean the living room sofa and mop the kitchen floor in any order.","global_dependencies":[],"unresolved":[],"status":"local_complete","totals":{"api_calls":10,"tool_calls":9,"input_tokens":16987,"output_tokens":585},"elapsed_seconds":13.198689799995918,"id":"57e7e4fd4b6e464b85966d7ac0dd47de","task_blocks":[{"block_id":"B1","description":"Clean the living room sofa in the living room."},{"block_id":"B2","description":"Mop the kitchen floor in the kitchen."}],"local_results":[{"block_id":"B1","formula":"(True U \u003cg1_p1,30>)","atoms":{"g1_p1":{"proposition_id":"g1_p1","skill":"clean","object":"living_room_sofa","location":"living_room"}},"relations":[],"metrics":{"api_calls":4,"tool_calls":4,"input_tokens":6410,"output_tokens":206,"total_seconds":5.039549000000989,"stage_seconds":[2.3511015999974916,1.739144800005306,0.9489519999988261]},"status":"complete","duration_assumptions":{"durative_propositions":[{"proposition_id":"g1_p1","source":"prior_estimation","duration_steps":30}]}},{"block_id":"B2","formula":"(True U \u003cg2_p1,36>)","atoms":{"g2_p1":{"proposition_id":"g2_p1","skill":"mop","object":"kitchen","location":"kitchen"}},"relations":[],"metrics":{"api_calls":5,"tool_calls":5,"input_tokens":8526,"output_tokens":274,"total_seconds":10.456510600000911,"stage_seconds":[5.027949300005275,2.5070820999972057,2.921396800004004]},"status":"complete","duration_assumptions":{"durative_propositions":[{"proposition_id":"g2_p1","source":"prior_estimation","duration_steps":36}]}}]},{"instruction":"Finish cleaning the living room sofa before starting to mop the kitchen floor.","global_dependencies":[{"predecessor":"B1","successor":"B2","type":"finish_to_start","evidence":"Finish cleaning the living room sofa before starting to mop the kitchen floor.","basis":"explicit","reason":"The instruction explicitly requires cleaning the living room sofa to finish before mopping the kitchen floor starts."}],"unresolved":[],"status":"local_complete","totals":{"api_calls":9,"tool_calls":7,"input_tokens":14869,"output_tokens":530},"elapsed_seconds":8.171951800002716,"id":"68f09111e28349c0849b59f9fe64e581","task_blocks":[{"block_id":"B1","description":"Clean the living room sofa in the living_room area."},{"block_id":"B2","description":"Mop the kitchen floor in the kitchen area."}],"local_results":[{"block_id":"B1","formula":"(True U \u003cg1_p1,30>)","atoms":{"g1_p1":{"proposition_id":"g1_p1","skill":"clean","object":"living_room_sofa","location":"living_room"}},"relations":[],"metrics":{"api_calls":4,"tool_calls":4,"input_tokens":6640,"output_tokens":202,"total_seconds":6.271701899997424,"stage_seconds":[3.0510078000006615,0.9511234000019613,2.269485700002406]},"status":"complete","duration_assumptions":{"durative_propositions":[{"proposition_id":"g1_p1","source":"prior_estimation","duration_steps":30}]}},{"block_id":"B2","formula":"(True U \u003cg2_p1,36>)","atoms":{"g2_p1":{"proposition_id":"g2_p1","skill":"mop","object":"kitchen","location":"kitchen"}},"relations":[],"metrics":{"api_calls":4,"tool_calls":3,"input_tokens":6354,"output_tokens":162,"total_seconds":4.79548480000085,"stage_seconds":[2.1274161000037566,1.5273699000026681,1.140619699996023]},"status":"complete","duration_assumptions":{"durative_propositions":[{"proposition_id":"g2_p1","source":"prior_estimation","duration_steps":36}]}}]},{"instruction":"Once cleaning the living room sofa starts, mopping the kitchen floor may start. No need to wait for completion.","global_dependencies":[{"predecessor":"B1","successor":"B2","type":"start_to_start","evidence":"Once cleaning the living room sofa starts, mopping the kitchen floor may start. No need to wait for completion.","basis":"explicit","reason":"The instruction explicitly permits mopping to start once sofa cleaning starts, without waiting for completion."}],"unresolved":[],"status":"local_complete","totals":{"api_calls":10,"tool_calls":7,"input_tokens":16920,"output_tokens":568},"elapsed_seconds":7.219209999995655,"id":"843e53ad5034412c903554a53a564392","task_blocks":[{"block_id":"B1","description":"Clean the living room sofa in the living_room area."},{"block_id":"B2","description":"Mop the kitchen floor in the kitchen area."}],"local_results":[{"block_id":"B1","formula":"(True U \u003cg1_p1,30>)","atoms":{"g1_p1":{"proposition_id":"g1_p1","skill":"clean","object":"living_room_sofa","location":"living_room"}},"relations":[],"metrics":{"api_calls":5,"tool_calls":4,"input_tokens":8542,"output_tokens":231,"total_seconds":5.998229299999366,"stage_seconds":[3.2179541000004974,1.1476346999988891,1.6325488000002224]},"status":"complete","duration_assumptions":{"durative_propositions":[{"proposition_id":"g1_p1","source":"prior_estimation","duration_steps":30}]}},{"block_id":"B2","formula":"(True U \u003cg2_p1,36>)","atoms":{"g2_p1":{"proposition_id":"g2_p1","skill":"mop","object":"kitchen","location":"kitchen"}},"relations":[],"metrics":{"api_calls":4,"tool_calls":3,"input_tokens":6398,"output_tokens":165,"total_seconds":4.653614499999094,"stage_seconds":[2.4273077999969246,1.0327805999986595,1.1934385999993538]},"status":"complete","duration_assumptions":{"durative_propositions":[{"proposition_id":"g2_p1","source":"prior_estimation","duration_steps":36}]}}]}];
+const $ = id => document.getElementById(id);
+function add(parent, tag, text) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.append(el);
+  return el;
+}
+function timeline(){
+  const start = Number($('slider').value);
+  $('value').textContent = start + ' 秒';
+  $('second').style.marginLeft = start * 10 + '%';
+  $('check').textContent = 'FS ' + (start >= 7 ? '✓ 满足' : '× 不满足') +
+    '　 SS ' + (start >= 2 ? '✓ 满足' : '× 不满足');
+}
+$('slider').oninput = timeline;
+timeline();
+function edges(id, list){
+  const el=$(id);
+  el.className='edges';
+  el.replaceChildren();
+  if (!list?.length) add(el,'small','未记录有向依赖，请同时查看审核项');
+  for(const e of list || []){
+    const type=({finish_to_start:'FS',start_to_start:'SS'})[e.type] || e.type;
+    add(el,'span',e.predecessor+' → '+e.successor+' · '+type);
+  }
+}
+function show(r, index){
+  $('error').textContent='';
+  $('task').textContent=r.instruction;
+  const t=r.totals || {};
+  const seconds=v=>Number.isFinite(v)?v.toFixed(2)+' s':'—';
+  $('stats').textContent=[r.status,r.task_blocks.length+' 块',
+    r.local_results.filter(x=>x.formula).length+' 条公式',
+    (t.api_calls??'—')+' 次 API',(t.tool_calls??'—')+' 次工具',
+    'Token 输入 / 输出 '+(t.input_tokens??'—')+' / '+(t.output_tokens??'—'),seconds(r.elapsed_seconds)].join('　·　');
+  [...$('cases').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+  edges('global',r.global_dependencies);
+  $('evidence').textContent=r.global_dependencies.map(e=>e.evidence).join(' / ');
+  $('ref').textContent=(index<0?'本地文件':'DeepSeek Flash · intent-indoor-room.yaml · '+r.id)+'　仅在浏览器中读取，不调用模型。';
+  $('blocks').replaceChildren();
+  $('issues').replaceChildren();
+  for(const u of r.unresolved||[])add($('issues'),'p',[u.evidence,u.reason].filter(Boolean).join(' — '));
+  for(const d of r.possible_duplicate_actions||[])add($('issues'),'p','可能重复的动作 '+JSON.stringify(d));
+  $('group').hidden=!r.task_blocks.length;
+  for(const b of r.task_blocks){
+    const x=r.local_results.find(row=>row.block_id===b.block_id)||{};
+    if(!x.formula)add($('issues'),'p',b.block_id+' · '+(x.feedback?.detail||x.review_request?.code||'缺少公式'));
+    const btn=add($('blocks'),'button','');
+    const groupLabel=x.group_id?'Group '+x.group_id+' · ':'';
+    add(btn,'strong',groupLabel+b.block_id+'　'+(x.status||'—'));
+    add(btn,'span',b.description);
+    btn.onclick=()=>{
+      for(const item of $('blocks').children)item.setAttribute('aria-pressed',item===btn);
+      $('title').textContent=groupLabel+b.block_id+' 块内动作与依赖';
+      $('description').textContent=b.description;
+      edges('local',x.relations);
+      $('actions').replaceChildren();
+      const rows=x.duration_assumptions?.durative_propositions||[];
+      for(const a of Object.values(x.atoms||{})){
+        const row=add($('actions'),'tr','');
+        const d=rows.find(v=>v.proposition_id===a.proposition_id)||{};
+        const place=[a.location,a.source_fixture||a.target].filter(Boolean).join(' / ');
+        const source=({prior_estimation:'参考估计',llm_estimation:'模型估计',measured_execution:'实测'})[d.source]||d.source;
+        for(const text of [a.proposition_id,a.skill+' '+a.object,place,d.duration_steps,source])add(row,'td',text??'—');
+      }
+      $('formula').textContent=x.formula||'暂无可交付的局部公式';
+      $('timing').textContent='三个阶段耗时　'+(x.metrics?.stage_seconds||[]).map(seconds).join(' / ');
+    };
+  }
+  $('review').hidden=!$('issues').children.length;
+  $('blocks').firstElementChild?.click();
+}
+['室内任务','独立','FS','SS'].forEach((name,i)=>{
+  const btn=add($('cases'),'button',name);
+  $('cases').insertBefore(btn,$('cases').querySelector('label'));
+  btn.onclick=()=>show(samples[i],i);
+});
+$('file').onchange=async e=>{
+  const file=e.target.files[0];
+  if (!file)return;
+  try{
+    const r=JSON.parse(await file.text());
+    if(typeof r.instruction!=='string'||![r.task_blocks,r.local_results,r.global_dependencies].every(Array.isArray))throw Error();
+    show(r,-1);
+  }catch{
+    show(samples[0],0);
+    $('error').textContent='无法读取，请选择结构化运行的 hierarchy.json。已恢复室内示例。';
+  }
+  e.target.value='';
+};
+show(samples[0],0);
+</script>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NL2dLTL · 任务翻译</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172d35;--soft:#576e76;--a:#006e63;--light:#e4f4ef;--border:#d8e3e2;--mono:Consolas,monospace}
+body{margin:0;background:#f5f8f8;color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button,summary,select{cursor:pointer}button{background:none;border:0;padding:0}button:hover{color:var(--a)}
+button:focus-visible,summary:focus-visible,textarea:focus,select:focus{outline:3px solid #76c5ba;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+h1,h2,p{margin:0}h1{font-size:24px;font-weight:650;letter-spacing:-.5px}
+header{border-bottom:1px solid var(--border);background:white}
+.wrap{width:min(1240px,94%);margin:auto}.row,.between{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+header .wrap{min-height:60px;padding:10px 0}
+.logo{background:var(--a);color:white;border-radius:9px;display:grid;place-items:center;width:31px;height:31px;font:italic 26px Georgia}strong{font-size:18px}
+small,.sub{font-size:13px;color:var(--soft)}
+.btn{border:1px solid #c6d5d4;padding:7px 14px;border-radius:7px;background:white;white-space:nowrap;font-size:13px;font-weight:500}
+.btn:hover{background:var(--light)}.main{background:var(--a);color:white;padding:10px 18px;font-size:14px;border-color:var(--a);font-weight:600}.main:hover{background:#00564e;color:white}
+#setup{width:min(760px,92%);margin:clamp(32px,8vh,95px) auto}
+section{background:white;border:1px solid var(--border);border-radius:13px;margin-top:16px;overflow:hidden}
+#setup section{padding:23px 26px}
+h2{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:620}
+.n{color:var(--a);font:600 13px var(--mono);background:var(--light);padding:5px 7px;border-radius:6px}
+#setup h2{margin-bottom:18px}
+#setup .field{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select,textarea{border:1px solid #c8d7d6;border-radius:7px;background:#fafcfc;padding:10px 14px}
+select{flex:1;min-width:180px}
+textarea{width:100%;display:block;resize:vertical;min-height:138px;margin:12px 0;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+#ready{margin-top:12px;color:var(--a)}
+#examples{display:flex;gap:7px;flex-wrap:wrap}
+#examples button{font-size:13px;border:1px solid var(--border);border-radius:18px;padding:4px 12px}
+#examples button.active{background:var(--light);color:var(--a);border-color:#79bbaf}
+#message{flex:1;min-width:180px}
+#setup section[aria-disabled=true]{opacity:.6}
+#out{padding:17px 0 38px}
+#out h1{font-size:21px}
+.head{padding:14px 20px}
+#graph{display:flex;align-items:stretch;gap:16px;flex-wrap:wrap;padding:8px 20px 22px;background:radial-gradient(#dae6e5 1px,transparent 1px) 0 0/14px 14px}
+.paired{display:flex;flex:2.45;align-items:stretch;min-width:345px}
+.node{border-radius:9px;border:1px solid #bccfce;padding:11px 15px;text-align:left;flex:1;background:white;min-width:140px;box-shadow:0 2px 3px #1a485508}
+.node b{display:block;font-size:15px;margin-top:2px}
+.node span{font:600 12px var(--mono);color:var(--a)}
+.node:hover,.node.selected{border-color:var(--a);background:#effaf6;box-shadow:0 0 0 1px var(--a)}
+.link{width:83px;display:flex;gap:0;align-items:center;color:#3760a4;font:600 13px var(--mono)}
+.link i{height:1px;flex:1;border-top:2px solid currentColor}
+.link.ss{color:#8149a9}.link.ss i{border-style:dashed;border-width:2px 0 0}
+.link span{background:#eaf0fb;padding:3px 6px;border-radius:4px}
+.link:after{content:"";border:5px solid transparent;border-left:7px solid currentColor;margin-right:-5px}
+#evidence,#inputView,#review{padding:12px 20px;border-top:1px solid var(--border);font-size:14px}
+#evidence{border-top:1px dashed var(--border);background:#f6faff}
+#inputView,#review{margin-top:12px;background:white;border-radius:8px;border:1px solid var(--border)}
+#review{background:#fffaee;border-color:#ebd9ab}
+.agent{display:grid;width:100%;grid-template-columns:143px 205px minmax(0,1fr) 18px;align-items:center;gap:10px;text-align:left;padding:11px 20px;border-top:1px solid #e6edec}
+.agent:hover,.agent.selected{background:#eff9f6}
+.agent small{font:600 13px var(--mono);color:var(--a);margin-right:9px}
+.agent .name{font-weight:600;color:#295752}.agent em{font-style:normal;color:#567478;font-size:16px}
+.code,pre{font:14px/1.65 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap;margin:0}
+.op{color:#7151a9;font-weight:bold}.and{color:#157268;font-weight:bold}
+.more{padding:13px 21px 17px;border-top:1px dashed #d3e1df;background:#fafcfc}
+.more p{margin-bottom:10px}.more .code{margin:8px 0 12px;color:#294959}
+table{width:100%;text-align:left;border-collapse:collapse;table-layout:fixed;font-size:13px;overflow-wrap:anywhere}
+th{color:var(--soft);font-weight:500}td,th{border-bottom:1px solid var(--border);padding:6px 3px}td:first-child{color:var(--a);font-family:var(--mono)}
+#global{background:#163339;color:#edfffa;border:0}
+#global h2 .n{background:#305157;color:#adede3}
+#global .btn{color:#effcf8;background:none;border-color:#537175}#global .btn:hover{background:#2e5458}
+#phi{background:#102b30;border-block:1px solid #365459;padding:15px 20px;color:#daf4ec}
+#phi button{color:#b8e7ff;font:inherit;text-decoration:underline;text-decoration-color:#547781;text-underline-offset:3px}
+#phi button:hover,#phi button.selected{background:#a2efda;color:#143d35;border-radius:3px}
+#global summary{padding:11px 20px;font-size:13px;color:#cae3e0}
+#psi{padding:2px 20px 14px}
+#psi button{display:block;text-align:left;color:#d4e6e4;width:100%;border-bottom:1px solid #365459;padding:5px 0}
+#psi button:hover{color:white;background:#26494f}
+#psi b{color:#a7ecdb}
+.status{color:#805112;background:#fff1d3;border-radius:6px;padding:4px 9px;font-size:12px}
+.status.ok{color:var(--a);background:var(--light)}
+[hidden]{display:none!important}
+@media(max-width:900px){.agent{grid-template-columns:125px 1fr 18px}.agent .code{grid-area:2/1/3/4}.head{padding:12px 14px}.paired{flex-basis:100%}.node{min-width:114px;padding:10px}.node b{font-size:14px}.agent{padding:11px 14px}#graph{padding-inline:14px;gap:10px}}
+@media(max-width:520px){#setup section{padding:16px}.paired{min-width:0}.link{width:47px}.node{min-width:94px}.agent{grid-template-columns:106px 1fr 10px;gap:5px;font-size:13px}.head .sub{font-size:12px}.code,pre{font-size:13px}.more{padding:11px}.btn{padding:7px 10px}header small{font-size:11px}header .wrap{gap:4px}.row{gap:7px}#graph>.node{flex-basis:30%}}
+</style>
+<style>
+input:not([type=checkbox]){width:100%;border:1px solid var(--border);padding:10px;border-radius:7px;margin:5px 0 10px}
+dialog{width:min(840px,94%);border:none;border-radius:14px;padding:22px;color:var(--ink)}
+dialog::backdrop{background:#112a3266}
+#books{height:53vh;overflow:auto}#books pre{padding:12px;background:#f5f8f8;margin-bottom:9px}
+#graph,.node,.agent{overflow-wrap:anywhere}#graph{align-items:center}#graph>.node{flex:1 1 175px}
+.paired{flex:1 1 480px}.paired .node{min-width:0}.link{flex-shrink:0}
+#global .op{color:#c7a8ff}#global .and{color:#87e3cb}
+#custom, #config, #library input{margin-top:13px}
+#summary{cursor:pointer}.more{overflow-wrap:anywhere}#title{overflow-wrap:anywhere}
+#stats{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(520px,100%);border-radius:0;padding:0 20px 22px}
+#stats .between{position:sticky;top:0;background:white;padding:18px 0;border-bottom:1px solid var(--border)}
+#statsBody details,#auditIssues label,#auditHistory details{display:block;padding:12px 0;border-bottom:1px solid var(--border)}
+#statsBody pre,#auditHistory pre{font-size:12px;padding:10px;background:#f4f8f8;max-height:300px;overflow:auto}
+#audit{max-height:90dvh;width:min(720px,96%)}
+#audit label,#audit .row,#audit .sub,#statsBody p{display:block;margin:10px 0}
+#audit .row{display:flex}#audit select{min-width:105px}
+#audit textarea{min-height:76px;margin:4px 0;font-size:14px}
+#auditIssues label{background:#fffaee;padding:10px;border-radius:6px}
+#auditIssues select{display:block;margin-top:6px}
+#auditMsg{color:#95530f}#auditMsg[data-saved]{color:var(--a)}
+#auditSave{border-color:var(--a)}
+.stageLine{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+.stageLine span{font:12px "Segoe UI",sans-serif;padding:3px 7px;background:#eef3f4;color:#526b71;border-radius:5px}
+.stageLine .active{color:#075e59;background:#cbf3e9;font-weight:bold}
+.stageLine .finished{color:#117962;background:#effaf6}
+.atomLink{font:inherit;color:#006e63;text-decoration:underline}
+tr.highlight{background:#ffefc2}
+#psi .atomLink{display:inline;width:auto;padding:0;color:#aadfed}
+#psi .definition{margin:8px 0;overflow-wrap:anywhere}
+#psi .definition button{display:inline;width:auto;margin-right:4px}
+#statsBody summary{overflow-wrap:anywhere}
+#expanded{padding:0 20px 16px}
+#graph .link.marked{background:#fff1c8;outline:2px solid #d49520;border-radius:6px}
+#auditSource{max-height:24vh;overflow:auto}
+#auditHistory{overflow-wrap:anywhere}
+</style>
+<header><div class="wrap between"><div class="row"><span class="logo">φ</span><strong>NL2dLTL</strong><small>实时翻译</small></div>
+<nav class="row">
+<button id="modelButton" class="btn">模型配置</button>
+<button id="libraryButton" class="btn">知识库</button>
+<button id="sceneButton" class="btn" hidden>场景与示例</button>
+<button id="memoryButton" class="btn">记忆库</button>
+</nav></div></header>
+<dialog id="library">
+<div class="between"><h2 id="libraryTitle"></h2><button id="close" class="btn">关闭</button></div>
+<p class="sub" id="libraryNote"></p>
+<label id="memoryOption" hidden><input type="checkbox" id="memory"> 下次翻译允许 Manager 和 Group 检索已审核记忆</label>
+<div class="row" style="margin-top:14px"><select id="book" aria-label="资料分类"></select><small id="count"></small></div>
+<input id="search" type="search" placeholder="搜索当前分类" aria-label="搜索当前分类">
+<div class="row" id="libActions"></div>
+<div class="row" id="memoryFilters" hidden>
+<select id="memStatus" aria-label="记忆状态"><option value="">全部状态</option><option value="pending">待审核草稿</option><option value="human_approved">已发布</option><option value="withdrawn">已撤回</option></select>
+<select id="memStage" aria-label="记忆适用阶段"><option value="">全部阶段</option></select>
+</div><div id="books"></div></dialog>
+<dialog id="modelDialog" style="max-width:560px">
+<div class="between"><h2>模型配置</h2><button id="modelClose" class="btn">完成</button></div>
+<p class="sub">设置仅在本页生效，用于翻译和记忆总结。</p>
+<div id="config">
+<div class="row"><label for="mode">调用方式</label><select id="mode"><option value="local">DeepSeek Flash · 本地配置</option><option value="custom">自定义 · OpenAI 兼容接口</option></select></div>
+<div id="custom" hidden>
+<p class="sub">使用 Kimi、GLM、Qwen、GPT 等模型时，请填写服务商支持 Chat Completions 的接口信息。</p>
+<label>API Base URL<input id="url" type="url" placeholder="https://api.example.com/v1"></label>
+<label>模型名称<input id="model" placeholder="模型服务商提供的模型 ID"></label>
+<label>API Key<input id="key" type="password" autocomplete="off" placeholder="仅用于本次运行"></label>
+<small>Manager 和 Group 共用此配置。任务和场景将发送至上述服务，密钥提交后清空。</small>
+</div>
+</div>
+</dialog>
+<main id="setup">
+<h1>从任务到 dLTL 规约</h1>
+<section>
+<h2><span class="n">01</span>初始化环境</h2>
+<div class="field"><select id="sceneFile" aria-label="场景"></select><button class="btn main" id="init" disabled>初始化环境</button></div>
+<details id="ready" hidden><summary id="summary"></summary><div class="sub" id="scene"></div></details>
+</section>
+<section id="entry" aria-disabled="true">
+<h2><label for="task"><span class="n">02</span>　输入任务</label></h2>
+<div id="examples"></div>
+<textarea disabled id="task" placeholder="请先初始化环境，再输入任务或选用示例。"></textarea>
+<div class="between"><small id="message" role="status">每次翻译都会调用模型，可能产生费用。</small><button class="btn main" disabled id="run">开始翻译　→</button></div>
+</section>
+</main>
+<main id="out" class="wrap" hidden>
+<div class="between">
+<div class="row"><h1 id="title"></h1><button id="status" class="status"></button></div>
+<div class="row"><button class="btn" id="statsButton">运行统计与检索</button><button class="btn main" id="auditButton">人工审核</button><button class="btn" id="orig">查看原始任务</button><button class="btn" id="back">← 修改任务</button></div>
+</div>
+<div id="inputView" hidden></div><div id="review" hidden></div>
+<section>
+<div class="between head"><h2><span class="n">01</span>全局依赖图</h2><small id="caption"></small></div>
+<div id="graph"></div><div id="evidence" hidden></div>
+</section>
+<section>
+<div class="between head"><h2><span class="n">02</span>各 Agent 的任务块与局部 dLTL</h2><span class="sub">并发翻译　·　展开查看原子动作与时长</span></div>
+<div id="agents"></div>
+</section>
+<section id="global">
+<div class="between head"><h2><span class="n">03</span>最终全局 dLTL</h2><div class="row"><button id="copy" class="btn">复制 φ</button><button id="latex" class="btn">复制 LaTeX</button><button id="save" class="btn">导出规约</button></div></div>
+<div class="code" id="phi"></div>
+<details id="defs"><summary id="defsTitle"></summary>
+<p style="padding:0 20px 10px">每个任务块对应一个 ψ。psi_i 保留第 i 个任务块的完整公式，包括内部 CHOP。点击公式可查看所属动作。</p>
+<div id="psi"></div></details>
+<details id="expansion"><summary>展开所有引用 · 仅供阅读</summary><pre id="expanded"></pre></details>
+</section>
+</main>
+<dialog id="stats"><div class="between"><h2>运行统计与检索</h2><button class="btn" id="statsClose">关闭</button></div><div id="statsBody"></div></dialog>
+<dialog id="audit">
+<div class="between"><h2>人工审核</h2><button class="btn" id="auditClose">关闭</button></div>
+<p class="sub">保存审核只在本机留档。要让 Agent 学习这次反馈，请先预览材料，生成草稿后再编辑和发布。</p>
+<div class="row"><select id="auditTarget" aria-label="审核范围"></select>
+<select id="decision" aria-label="审核判断"><option value="pending">待确认</option><option value="accept">通过</option><option value="revise">需修改</option><option value="reject">不通过</option></select>
+<select id="score" aria-label="评分"><option value="">评分（选填）</option><option value="5">5 分 · 最佳</option><option value="4">4 分</option><option value="3">3 分</option><option value="2">2 分</option><option value="1">1 分 · 最低</option></select></div>
+<div id="auditIssues"></div>
+<details><summary>查看输入、动作、公式与未完成原因</summary><pre id="auditSource"></pre></details>
+<label>审核意见<textarea id="comment" placeholder="记录判断依据或需要修正的问题"></textarea></label>
+<label><span id="revisionLabel"></span><textarea id="revision"></textarea></label>
+<p id="auditHint" class="sub"></p>
+<div id="auditMsg" role="status"></div>
+<div class="row"><button class="btn" id="auditSave">保存审核</button><button class="btn main" id="toMemory">保存并预览记忆材料</button><button class="btn" id="auditRun">保存并重新生成</button><button class="btn" id="auditModel">模型配置</button></div>
+<div id="auditHistory"></div>
+</dialog>
+<dialog id="editor">
+<div class="between"><h2 id="editTitle"></h2><button class="btn" id="editClose">关闭</button></div>
+<div id="editBody"></div><p id="editMsg" role="status"></p><div class="row" id="editBtns"></div></dialog>
+<style>
+#editor label{display:block;margin:10px 0;font-weight:600}
+#editor textarea{width:100%;display:block;min-height:65px;padding:9px;font-size:14px;line-height:1.55;font-weight:400;resize:vertical}
+#editor input,#editor select{font-weight:400}
+#editMsg{margin:10px 0;scroll-margin-bottom:90px;color:#994913}
+#libActions{margin:4px 0 12px}
+.durationTable th{position:sticky;top:0;background:#f1f6f6;z-index:1}
+.durationTable td,.durationTable th{padding:8px}
+.durationTable th:nth-child(2){width:38%}
+.durationTable td:nth-child(3){font-variant-numeric:tabular-nums}
+.durationTable .btn{padding:4px 10px;font-size:13px}
+#books article .sub{white-space:pre-line}
+#memoryFilters{margin-bottom:10px}
+#memoryFilters[hidden]{display:none}
+#memoryFilters select{min-width:130px}
+#books article .meta{margin-top:6px;color:#586c77;font-size:13px}
+#books article .tag{color:#02675e;background:#e4f4ef;padding:3px 8px;border-radius:5px}
+#editor #editMsg[data-saved]{color:var(--a)}
+#books article{padding:14px 4px;border-top:1px solid var(--border);overflow-wrap:anywhere}
+#books article p{margin:5px 0}
+#books summary{font-size:13px;color:var(--a)}
+#editor #material{min-height:120px}
+#editor .memoryFields details pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:140px;overflow:auto}
+.memoryResults article{border-left:3px solid var(--a);background:#f4f9f8;padding:12px;margin-top:12px;overflow-wrap:anywhere}
+.memoryResults p{margin-top:6px}
+#editor select{margin-left:10px}#editor .memoryFields select{margin-left:0}
+#editor textarea{margin:4px 0}
+#editor #editBtns{position:sticky;bottom:-22px;padding:12px 0 16px;background:white;border-top:1px solid var(--border)}
+#editor #editBody select{max-width:100%;min-width:0}
+#editor #editBody.memoryFields select{display:block;width:100%;margin:5px 0}
+#editor #editBody.memoryFields label{margin:6px 0}
+@media(min-width:740px){
+  .memoryFields{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  .memoryFields p,.memoryFields details,.memoryFields .full{grid-column:1/-1}
+}
+</style><script src="/app.js"></script><script src="/library.js"></script></html>

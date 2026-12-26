@@ -14,8 +14,8 @@
 | duration.py:74 起 duration_issues | P Def.2 允许布尔状态单步缩写。E 一步引文检查和语言匹配是项目审核策略 | 将合法单步状态与缺失动作时长分开判定。补充中英文同义表述，避免把引文缺失判成语法错误 |
 | validation.py Parser.expr、unary，RESERVED | P 式(1)属于 LTLf，式(2)(3)属于 dLTL。局部 U、全局 CHOP 分层正确。未发现 STL 实时区间、无限迹判据或原始 Next 混入 | E 状态 OR 是缩写。局部 OR、裸状态、◇、□ 和重复需先展开。当前二元链按左结合解析，要求生成显式括号。若增加缩写归一化，先验证展开前后等价 |
 | validation.py validate，agent.py:101，hierarchy/pipeline.py:40–60 | P §2.1.2 需要具体迹。现有检查覆盖 JSON、引用、正整数和结构。True 在论文中恒真，项目也用它占位 | E 继续单列占位和不确定性。后续检查嵌套占位、遗漏块和跨块混入。不得据结构通过写入语义通过 |
-| hierarchy/prompts/task_blocks_system.yaml §3、task_blocks_user.yaml，pipeline.py manager、translate | P §1.2、Example 3。前置关系只保存为 ID。全局 AND 共享区间，各分支切分可不同。普通顺序不足以推出 Chop | E 保留原文与关系证据。复核次序、同步、重叠和区间划分。grouping_* 与 group/*.yaml 是历史提示，当前 Group 调用 Skill |
-| nl2dltl_harness/examples/library.json:1,24,46,66,90,114 | P Remark 1、Examples 1–3。六项依次覆盖原子、最终、整体否定、共享区间、连续两段、重复。parallel 标签未要求同步 | 六条均 pending。人工审核时核对首位置与最终、最小与精确时长。offline_response.json 仅供回放。批准库与记忆无自动写入 |
+| prompts/manager/system.yaml 的 baseline 段，pipeline.py manager、translate | P §1.2、Example 3。前置关系只保存为 ID。全局 AND 共享区间，各分支切分可不同。普通顺序不足以推出 Chop | E 保留原文与关系证据。复核次序、同步、重叠和区间划分。基线 Group 调用 Skill。结构化路径使用独立的三阶段协议 |
+| 早期任务示范库（已移除） | P Remark 1、Examples 1–3 的数学语义仍由手册和确定性回归覆盖 | 场景预设只提供任务输入。offline_response.json 仅供基线回放 |
 | hierarchy/pipeline.py:56、validation.py Parser.parse、tests/test_hierarchy_contract.py | P Def.3、7、8。local_tree 保存引用、窗口和运算符。DTA 需要宏字母、状态、转移和接受条件 | E AST 用于解释局部语法。LLM 交付局部和全局公式，外部确定性工具负责 GST、DTA 与规划。保留每次出现的独立区间 |
 | nl2dltl_harness/knowledge_base/README.md、tools.py:12–18,86 | E 现有章节映射可覆盖完整规范。语义反例与人工批准的任务示例用途不同 | read_manual 的 special_cases 提供 §12 示例、宏迹与纠错规则，translation_rules 提供 §10。10 个 section 均可整段读取 |
 

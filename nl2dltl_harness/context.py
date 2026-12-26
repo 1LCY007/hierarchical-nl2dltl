@@ -1,10 +1,10 @@
 import json
 import re
 from pathlib import Path
-from .retrieval import MemoryStore, approved, load_examples, rank
+from .retrieval import MemoryStore, rank
 
 ROOT = Path(__file__).resolve().parent
-PROMPT_VERSION = '0.3'
+PROMPT_VERSION = '0.4'
 CORE = '''Translate the instruction into D=(phi,Psi) with one complete JSON object.
 Do not invent durations or temporal constraints. Report missing information in uncertainties.
 Use positive integer holding steps only when supplied; do not convert physical time implicitly.
@@ -29,22 +29,16 @@ def build_context(instruction, mode='retrieval', root=ROOT, manual=None, memory=
     if mode not in {'vanilla', 'fixed', 'retrieval', 'memory'}:
         raise ValueError('unknown baseline mode')
     meta = {'core_prompt_version': PROMPT_VERSION if mode != 'vanilla' else None,
-            'manual_sections': [], 'example_ids': [], 'memory_ids': [], 'warnings': []}
+            'manual_sections': [], 'memory_ids': [], 'warnings': []}
     messages = []
     if mode != 'vanilla':
         system = CORE
-        examples = [r for r in load_examples(root / 'examples' / 'library.json') if approved(r)]
-        selected = examples[:4] if mode == 'fixed' else rank(examples, instruction)
         if mode in {'retrieval', 'memory'}:
             document = Path(manual or root.parent / 'docs' / 'NL2dLTL_MANUAL.md').read_text(encoding='utf-8')
             sections = [{'id': title, 'text': text} for title, text in re.findall(r'^## ([^\n]+)\n(.*?)(?=^## |\Z)', document, re.M | re.S)]
             chosen = rank(sections, instruction, 4)
             meta['manual_sections'] = [s['id'] for s in chosen]
             system += '\nManual excerpts:\n' + json.dumps(chosen, ensure_ascii=False)
-        meta['example_ids'] = [e['id'] for e in selected]
-        system += '\nApproved examples:\n' + json.dumps(selected, ensure_ascii=False)
-        if not selected:
-            meta['warnings'].append('No relevant approved examples available; pending examples excluded.')
         if mode == 'memory':
             records = MemoryStore(memory or root / 'memory').retrieve(instruction)
             meta['memory_ids'] = [r['id'] for r in records]

@@ -12,18 +12,15 @@ one run record. There is no retry, repair, Tool Calling or automatic memory writ
 | Mode | What context.py sends with the complete instruction |
 | --- | --- |
 | A - vanilla | Nothing else |
-| B - fixed | Inline CORE prompt v0.3 and first four eligible examples at most |
-| C - retrieval | CORE, up to four ranked sections of the [manual](../../docs/NL2dLTL_MANUAL.md) and up to four ranked eligible examples |
+| B - fixed | Inline CORE prompt v0.4 |
+| C - retrieval | CORE, up to four ranked sections of the [manual](../../docs/NL2dLTL_MANUAL.md) |
 | D - memory | C plus up to four relevant eligible memory records |
 
 `retrieval.py` ranks positive word overlap with serialized records, breaking
-ties by ID. Missing selected examples trigger a warning outside vanilla.
+ties by ID.
 The baseline accepts `human_approved` or `formally_validated` with provenance.
 
-- `examples/library.json` is an array of records with `id`, `natural_language`,
-  `atomic_propositions`, `duration_information`, `local_fragments`,
-  `global_formula`, `explanation`, `tags` and `validation_status`.
-  Keep the library frozen for fixed-mode comparisons.
+- Scene input presets supply task text only. Baselines do not load demonstration answers.
 - `MemoryStore.add` explicitly appends to `memory/cases.jsonl`. Records carry
   `id`, `kind` (case, correction, semantic_error or convention), `content`,
   `tags`, `validation_status`, `provenance` and a default UTC `created_at`.

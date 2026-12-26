@@ -9,8 +9,8 @@ and serves as the end-to-end control.
 | --- | --- |
 | Implemented | A context builder selects references before one generation. The baseline checks JSON and formula structure and logs the run. |
 | Implemented, opt-in | In the Agentic Harness the same model can request evidence and revise a draft across multiple API calls. The Harness loads the Skill and Core Manual at startup. |
-| Implemented in hierarchy | Manager Task Blocks, concurrent Group calls, one local formula and syntax tree per accepted block. |
-| Planned | Native local output schema, global composition and a dLTL Planner interface. |
+| Implemented in hierarchy | Manager Task Blocks, concurrent Group calls, one local formula per accepted block and [deterministic global composition](docs/DEPENDENCIES.md) for supported dependencies. |
+| Planned | A dLTL Planner interface and global handling of cross-block start-to-start dependencies. |
 | Future research | Review examples and measure translation accuracy independently. |
 
 ## Run the baseline
@@ -66,7 +66,7 @@ See the [pre-integration audit](docs/TOOL_AUDIT.md).
 
 ### Execution time by object
 
-Add `--scene datasets/scenes/intent-indoor.yaml` to either agent mode to
+Add `--scene datasets/scenes/intent-indoor-room/scene.yaml` to either agent mode to
 provide environment, robots, optional skill costs, requirements and aliases.
 The positional instruction remains the task. Only the selected scene fields
 are sent to the provider. Omit evaluation labels from those fields.
@@ -98,7 +98,7 @@ human review. Check uncertainties even on success.
 
 - Package-level Python files implement the CLI and baseline. See the
   [architecture](docs/ARCHITECTURE.md) for components, modes and the Harness Loop.
-- `examples/` holds six pending illustrations and the offline fixture.
+- `examples/` holds the standalone response fixture. Scene input presets live under `datasets/scenes/`.
   `memory/` holds the empty baseline store and researcher notebook.
 - [Reference manual](../docs/NL2dLTL_MANUAL.md) defines the working formalism.
   [Translation rules](docs/TRANSLATION_RULES.md) explain engineering choices.

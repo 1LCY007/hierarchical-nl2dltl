@@ -5,6 +5,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .llm import redact
 from .tools import ToolBox, encode
 
 
@@ -16,7 +17,7 @@ class ChatAdapter:
         from openai import OpenAI
         c = self.config
         options = {}
-        if c.model.startswith('deepseek-v4'):
+        if c.model.startswith('deepseek-v4') or c.model == 'deepseek-flash':
             options['extra_body'] = {'thinking': {'type': 'disabled'}}
         with OpenAI(api_key=c.api_key, base_url=c.endpoint, timeout=c.timeout, max_retries=0) as client:
             response = client.chat.completions.create(
@@ -146,17 +147,6 @@ def run_agent(instruction, config, output_dir, *, memory=False, max_steps=8,
     path = Path(output_dir) / (record['run_id'] + '.json')
     path.parent.mkdir(parents=True, exist_ok=True)
 
-    def redact(value):
-        if isinstance(value, str):
-            for secret in (config.api_key, config.endpoint):
-                if secret:
-                    value = value.replace(secret, '[REDACTED]')
-        elif isinstance(value, list):
-            return [redact(v) for v in value]
-        elif isinstance(value, dict):
-            return {k: redact(v) for k, v in value.items()}
-        return value
-
-    record = redact(record)
+    record = redact(record, config)
     path.write_text(json.dumps(record, indent=2, allow_nan=False), encoding='utf-8')
     return record, path
