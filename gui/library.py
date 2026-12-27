@@ -17,7 +17,7 @@ from nl2dltl_harness.llm import redact
 
 CASES = "memory/approved_cases.jsonl"
 EDIT = {
-    "manager.yaml",
+    "dltl/manager.yaml",
     "tasks.jsonl",
     "skills.jsonl",
     "corrections.jsonl",

@@ -1,6 +1,6 @@
 # dLTL 数学语义规范与 Extended Manual
 
-依据 Wang 等 [Think on Your Feet，仓库七页稿](../nl2dltl_harness/main.pdf)。下文 P = Paper Definition（含原例、定理），D = Mathematical Derivation（含自构正反例），E = Engineering Convention（含生成约束），Q = Open Question（见[开放问题](OPEN_QUESTIONS.md)）。用 φ 表示布尔条件，ϕ 表示全局公式。p、pq、∅ 分别简记 {p}、{p,q}、空赋值，空格分隔时间步。
+下文 P = Paper Definition（含原例、定理），D = Mathematical Derivation（含自构正反例），E = Engineering Convention（含生成约束），Q = Open Question（见[开放问题](../../../docs/OPEN_QUESTIONS.md)）。用 φ 表示布尔条件，ϕ 表示全局公式。p、pq、∅ 分别简记 {p}、{p,q}、空赋值，空格分隔时间步。
 
 ## 1. Finite Trace · 有限迹、区间和求值位置
 

@@ -156,7 +156,7 @@ B5  ((((((True U <g5_p1,4>) CHOP (True U <g5_p2,4>)) AND (True U <g5_p3,2>)) CHO
 ## 接口及边界
 
 - GUI 和 CLI 使用相同的五份英文提示词。[调用说明](../prompts/README.md) 列出各阶段的数据来源、条件段和空数组的含义。
-- 分块阶段使用 [Manager 提示](../prompts/manager/system.yaml)、[单一专用知识文件](../nl2dltl_harness/knowledge_base/manager.yaml) 和 [分块校验](../hierarchy/structured_manager.py)。必读 core。按 scene_id 读取与 Group 阶段 1 共享的场景常识。输入预设只用于填写任务，不注入示范答案。传入原始任务、区域、初态、放置设施映射和技能集合，不传场景 intent_truth。Manager 采用一次生成，格式或分块检查失败最多纠正一次。顺序词本身不触发拆块。
+- 分块阶段使用 [Manager 提示](../prompts/manager/system.yaml)、[单一专用知识文件](../nl2dltl_harness/knowledge_base/dltl/manager.yaml) 和 [分块校验](../hierarchy/structured_manager.py)。必读 core。按 scene_id 读取与 Group 阶段 1 共享的场景常识。输入预设只用于填写任务，不注入示范答案。传入原始任务、区域、初态、放置设施映射和技能集合，不传场景 intent_truth。Manager 采用一次生成，格式或分块检查失败最多纠正一次。顺序词本身不触发拆块。
 - Manager 输出 task_blocks、global_dependencies、unresolved 三个数组。每条边含 predecessor、successor、type、evidence、basis、reason。evidence 必须是原文连续片段，basis 为 explicit 或 inferred。程序核对证据存在性、端点、重复边和环，语义归因仍需审查。独立块无需列边。模糊、超范围或无法满足的约束保留原文和原因，阻止总状态成为 local_complete。不能只看空边表来判断独立。
 - 只有 finish_to_start 投影到 TaskBlock.depends_on。start_to_start 允许起点相同或后继更晚，不能假设前驱产物已经可用。[分层入口](../hierarchy/pipeline.py) 给每个 Group 传入原指令、当前块、其他块范围和相关边 global_context。翻译并发不代表实际执行并发。
 - 只有单条通过局部 AST 检查的公式才导出。按 Manager 序号 i 分配 psi_i 和 g{i}_ 前缀，统一替换公式、动作、时长、关系引用并重新解析。原始 ID 通过 id_map 回溯。唯一性只在当前任务内保证。Group 在块内组合 CHOP 和 AND，只有无法保留原偏序或其他检查失败时才请求审核。其他异常通过状态、错误原因和 trace 定位。

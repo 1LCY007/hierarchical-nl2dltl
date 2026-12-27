@@ -3,7 +3,7 @@
 ## P0: Initial inspection
 
 Branch: feature/nl2dltl-harness. Initial git status contained only untracked
-nl2dltl_harness/, docs/NL2dLTL_MANUAL.md, docs/OPEN_QUESTIONS.md and
+nl2dltl_harness/, nl2dltl_harness/knowledge_base/dltl/NL2dLTL_MANUAL.md, docs/OPEN_QUESTIONS.md and
 tests/test_nl2dltl_harness.py. Existing content was updated incrementally; no
 checkout, reset, removal or commit was performed. No AGENTS.md was found.
 
@@ -62,5 +62,5 @@ Tracked-file git diff remained empty; all edits were limited to the initially
 untracked research files and three new module documentation files. No files
 were removed. Modified: module README, context.py, retrieval.py, both root research
 documents and tests/test_nl2dltl_harness.py. Created: docs/ARCHITECTURE.md,
-docs/TRANSLATION_RULES.md and this docs/AUDIT.md under the module. Generated run
+the translation rules (now in knowledge_base/dltl/TRANSLATION_RULES.md) and this docs/AUDIT.md under the module. Generated run
 records remain under the already ignored module output/ directory.

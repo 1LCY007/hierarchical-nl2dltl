@@ -21,6 +21,7 @@ def test_scene_selection(indoor):
     assert 'intent_truth' not in indoor
     assert len(instructions(indoor)) == 1
     assert 'UNO' in default_task(indoor)
+    assert default_task(dict(indoor, task_description='Scene task')) == 'Scene task'
     box = ToolBox(scene=indoor)
     items = manager_knowledge(box)
     assert [i['id'] for i in items] == ['core', 'intent-indoor-room']
@@ -34,6 +35,38 @@ def test_scene_selection(indoor):
     assert 'search_examples' not in box.enabled
     assert not group.call(1, 'task', 'search_tasks', '{"query":"coffee"}', {})['items']
     assert duration(group)[0]['payload'] == dict(skill='mop', object='kitchen', seconds=36)
+
+
+def test_dltl_library_and_agent_sources(indoor, tmp_path):
+    from gui import library, server
+
+    files = {file for file in server.BOOKS.values() if file.startswith('dltl/')}
+    assert files == {'dltl/manager.yaml', 'dltl/CORE_MANUAL.md',
+                     'dltl/NL2dLTL_MANUAL.md', 'dltl/TRANSLATION_RULES.md'}
+    assert files & library.EDIT == {'dltl/manager.yaml'}
+    group = GroupTools(indoor, False)
+    for file in files:
+        rows, _ = library.read(server.KB / file)
+        if file.endswith('.md'):
+            text, = rows
+            assert text.splitlines() == group.box.read('knowledge_base/' + file).splitlines()
+
+    # Edit a temporary copy through the GUI and read it through the Manager.
+    root = tmp_path / 'module'
+    kb = root / 'knowledge_base'
+    file = 'dltl/manager.yaml'
+    (kb / 'dltl').mkdir(parents=True)
+    (kb / file).write_bytes((server.KB / file).read_bytes())
+    rows, version = library.read(kb / file)
+    updated = dict(rows[0], core=rows[0]['core'] + 'Updated rule.')
+    library.change(kb, dict(file=file, version=version, id='core', op='edit', data=updated))
+    item, = manager_knowledge(ToolBox(root=root))
+    assert item['source'] == 'knowledge_base/' + file
+    assert item['payload'] == updated['core']
+
+    for section, filename in [('until', 'NL2dLTL_MANUAL.md'), ('finish_to_start', 'TRANSLATION_RULES.md')]:
+        reply = group.call(3, section, 'read_manual', json.dumps(dict(section=section)), {})
+        assert {row['source'] for row in reply['items']} == {'knowledge_base/dltl/' + filename}
 
 
 def duration(group):

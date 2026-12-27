@@ -74,6 +74,12 @@ flowchart LR
 - 独立目标可用 AND。FS 表示后继开始不得早于前驱完成，块内和块间均可按适用条件组合 CHOP。SS 表示后继开始不得早于前驱开始，不要求同步或重叠。依赖不会被添加为额外命题。
 - 组合器只使用块名和许可的全局算子。跨块 SS 或无法无损组合的 FS 会保留依赖并提示审核。本项目输出规约，实际调度、轨迹规划和执行由外部系统负责。
 
+### 知识与示例
+
+在 GUI 的**知识库**中可以查看 [dLTL 资料](nl2dltl_harness/knowledge_base/dltl/)。Manager 读取分块规则，Group 第三阶段自动接收核心手册节选，并可检索数学规范和转换规则。具体章节见[检索说明](nl2dltl_harness/knowledge_base/README.md#dltl-sources)。运行时无需原始论文 PDF。
+
+**场景与示例**中的 [examples.jsonl](datasets/scenes/intent-indoor-room/examples.jsonl) 用于填写任务。GUI 发送你最终提交的文字。CLI 优先使用命令行任务，其次是场景的 `task_description`，最后读取示例中 `id` 为 `default` 的指令。Manager 和 Group 不能检索其他场景示例或示范答案。
+
 ### 如何读结果
 
 以 `hierarchy.json` 中的 `composition.status` 为准。仅凭 `local_complete` 不能判断完整规约可交付。
@@ -119,5 +125,5 @@ python -m pytest -q tests/test_prompts.py tests/test_scene_data.py tests/test_gl
 | 五份英文提示词、动态上下文和工具权限 | [Prompt 调用说明](prompts/README.md) |
 | 场景 YAML、先验、时长、输入预设和记忆 | [场景目录](datasets/README.md) |
 | 三阶段、校验与回退 | [Structured Group](nl2dltl_harness/docs/STRUCTURED_GROUP.md) · [知识库](nl2dltl_harness/knowledge_base/README.md) |
-| 数学语义与组合边界 | [dLTL 手册](docs/NL2dLTL_MANUAL.md) · [依赖协议](nl2dltl_harness/docs/DEPENDENCIES.md) |
+| 数学语义与组合边界 | [dLTL 手册](nl2dltl_harness/knowledge_base/dltl/NL2dLTL_MANUAL.md) · [依赖协议](nl2dltl_harness/docs/DEPENDENCIES.md) |
 | 真实运行记录与待解决问题 | [系统集成报告](docs/MANAGER_INTEGRATION.md) · [开发计划](docs/NL2DLTL_ROADMAP.md#未来开发方案) |

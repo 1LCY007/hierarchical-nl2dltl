@@ -14,7 +14,7 @@ across turns while retaining one task and one final specification.
 
 A cloud API has no automatic access to local files. At task start the Harness
 reads the instruction body of [SKILL.md](../skills/nl2dltl/SKILL.md) and the
-[Core Manual](../knowledge_base/core/CORE_MANUAL.md) into system instructions.
+[Core Manual](../knowledge_base/dltl/CORE_MANUAL.md) into system instructions.
 Register the enabled subset of the six [tool schemas](TOOL_SPECIFICATION.md)
 with the [section catalog](../knowledge_base/README.md). Append the
 unchanged user instruction. Pin these inputs for the task. Keep the complete

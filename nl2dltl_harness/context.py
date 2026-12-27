@@ -34,7 +34,7 @@ def build_context(instruction, mode='retrieval', root=ROOT, manual=None, memory=
     if mode != 'vanilla':
         system = CORE
         if mode in {'retrieval', 'memory'}:
-            document = Path(manual or root.parent / 'docs' / 'NL2dLTL_MANUAL.md').read_text(encoding='utf-8')
+            document = Path(manual or root / 'knowledge_base/dltl/NL2dLTL_MANUAL.md').read_text(encoding='utf-8')
             sections = [{'id': title, 'text': text} for title, text in re.findall(r'^## ([^\n]+)\n(.*?)(?=^## |\Z)', document, re.M | re.S)]
             chosen = rank(sections, instruction, 4)
             meta['manual_sections'] = [s['id'] for s in chosen]

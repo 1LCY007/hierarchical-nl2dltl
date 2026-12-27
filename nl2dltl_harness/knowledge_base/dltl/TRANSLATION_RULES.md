@@ -1,6 +1,6 @@
 # NL2dLTL translation rules
 
-The [manual](../../docs/NL2dLTL_MANUAL.md) records the Paper Definitions.
+The [manual](NL2dLTL_MANUAL.md) records the Paper Definitions.
 These Engineering Conventions govern serialization and grounding.
 
 ## From instruction to specification
@@ -44,7 +44,7 @@ Illustrations cannot resolve a disputed definition or override the instruction.
 
 These engineering mappings assume one contiguous execution per ID in the block,
 at least its specified duration. Review pending. Finite-trace checks are in
-[the dependency report](DEPENDENCIES.md). Use the Group contract for output.
+[the dependency report](../../docs/DEPENDENCIES.md). Use the Group contract for output.
 
 ### independent
 

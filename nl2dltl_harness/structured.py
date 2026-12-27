@@ -120,7 +120,7 @@ class Group:
             data['rule_sections'] = sorted({edge['type'] for edge in r['stages'][0]['relations']})
             if any(pid not in linked for pid in plan['eventual_ids']):
                 data['rule_sections'].append('independent')
-            core = self.tools.box.read('knowledge_base/core/CORE_MANUAL.md')
+            core = self.tools.box.read('knowledge_base/dltl/CORE_MANUAL.md')
             parts.append(core.split('## Essential')[1].split('## Engineering')[0])
             output = 'fragments' if plan['fs'] else 'formula'
             parts.append(current.section(output))

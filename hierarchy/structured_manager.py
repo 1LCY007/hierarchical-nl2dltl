@@ -61,7 +61,7 @@ def check_dependencies(ids, edges, unresolved, instruction):
 
 
 def manager_knowledge(box):
-    source = 'knowledge_base/manager.yaml'
+    source = 'knowledge_base/dltl/manager.yaml'
     knowledge = yaml.safe_load(box.read(source))
     if not knowledge['core'].strip():
         raise SchemaError('Missing Manager rules')

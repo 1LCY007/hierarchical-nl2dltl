@@ -40,13 +40,13 @@ The following choices remain open.
   How should estimates and explicit requirements be distinguished at the
   planner boundary when both have the same concrete syntax?
 
-These questions qualify the [working manual](NL2dLTL_MANUAL.md) and guide
+These questions qualify the [working manual](../nl2dltl_harness/knowledge_base/dltl/NL2dLTL_MANUAL.md) and guide
 evaluation of the [baseline and Agentic Harness](../nl2dltl_harness/docs/ARCHITECTURE.md).
 
 ## Semantics and verification
 
 **Paper Definition.** Sections 1.2 and 2.1.2 fix half-open boundaries,
-complete window containment and strong Until. See the [extended rules](NL2dLTL_MANUAL.md).
+complete window containment and strong Until. See the [extended rules](../nl2dltl_harness/knowledge_base/dltl/NL2dLTL_MANUAL.md).
 
 **Open Question.** Appendix A.1.1 and Proposition 2 contain unresolved
 “Prop. ??” references. Page 5 has an editorial note and A.3 has only

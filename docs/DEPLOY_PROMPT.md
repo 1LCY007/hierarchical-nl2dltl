@@ -61,7 +61,7 @@ python3 -m venv .venv
 ```text
 请在当前电脑上直接部署并启动当前目录中的 Hierarchical NL2dLTL 实时 GUI，完成本地验收。使用当前工作区的版本，保留已有文件、知识库、分块规则、数学语义和模型配置。不提交或推送 Git。
 
-1. 先读 README.md、docs/MANAGER_INTEGRATION.md、requirements.txt、package.json 和 gui/start.js。检查 gui/server.py、prompts/README.md 列出的五份 YAML、nl2dltl_harness/prompts.py、hierarchy/composer.py、nl2dltl_harness/structured.py、nl2dltl_harness/knowledge_base/manager.yaml、datasets/scenes/intent-indoor-room/scene.yaml、datasets/scenes/intent-indoor-room/prior.yaml、datasets/scenes/intent-indoor-room/duration_database.json 和 datasets/scenes/intent-indoor-room/examples.jsonl 是否齐全。若不齐全，报告缺失路径，不要用旧分支替换。
+1. 先读 README.md、docs/MANAGER_INTEGRATION.md、requirements.txt、package.json 和 gui/start.js。检查 gui/server.py、prompts/README.md 列出的五份 YAML、nl2dltl_harness/prompts.py、hierarchy/composer.py、nl2dltl_harness/structured.py、nl2dltl_harness/knowledge_base/dltl/ 下的 manager.yaml、CORE_MANUAL.md、NL2dLTL_MANUAL.md、TRANSLATION_RULES.md、datasets/scenes/intent-indoor-room/scene.yaml、datasets/scenes/intent-indoor-room/prior.yaml、datasets/scenes/intent-indoor-room/duration_database.json 和 datasets/scenes/intent-indoor-room/examples.jsonl 是否齐全。若不齐全，报告缺失路径，不要用旧分支替换。
 
 2. 识别操作系统和可用 Python，优先使用 Python 3.11，最低 3.10。在项目根目录创建或复用 .venv，用该环境的 python -m pip install -r requirements.txt 安装依赖。Windows 使用 .venv\Scripts\python.exe，macOS 或 Linux 使用 .venv/bin/python。无需激活环境。检查 import yaml, openai, hierarchy.pipeline, gui.server 是否成功。若 Python 启动器不可用，查找已安装的 Python 解释器绝对路径。不要修改系统安全策略。
 

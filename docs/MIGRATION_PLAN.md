@@ -6,8 +6,8 @@ allowlist. Paths on both sides are relative to the repository root.
 | Source | Destination and adaptation |
 | --- | --- |
 | nl2dltl_harness/*.py, README.md, docs/*.md, skills/nl2dltl/SKILL.md | Same paths. Adapt CLI, parser and documentation for standalone use. |
-| nl2dltl_harness/examples/*, memory/*, knowledge_base/**/* | Same paths. Include only the existing Markdown and JSON/JSONL research assets. |
-| docs/NL2DLTL_ROADMAP.md, NL2dLTL_MANUAL.md, OPEN_QUESTIONS.md | Same paths. Amend status and links. |
+| nl2dltl_harness/examples/*, memory/*, knowledge_base/**/* | Include the dltl/ directory with its YAML rules and Markdown manuals alongside the JSON/JSONL records. |
+| docs/NL2DLTL_ROADMAP.md, OPEN_QUESTIONS.md | Same paths. Amend status and links. |
 | manager_benchmark/model.py | hierarchy/task_blocks.py, retaining TaskBlock and its parsing helpers. |
 | Translation instructions | Include the five YAML files and README under [prompts/](../prompts/README.md) with nl2dltl_harness/prompts.py. |
 | Historical grouping and subtask templates | Omit from the project and deployment package. |

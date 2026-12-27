@@ -23,11 +23,13 @@ ROOT = HERE.parent
 KB = ROOT / 'nl2dltl_harness/knowledge_base'
 LOCAL = ROOT / 'llm_client/api_deepseek-flash_think.yaml'
 BOOKS = {
-    'Manager': 'manager.yaml',
+    'Manager': 'dltl/manager.yaml',
+    'dLTL 核心手册': 'dltl/CORE_MANUAL.md',
+    'dLTL 数学规范': 'dltl/NL2dLTL_MANUAL.md',
+    'dLTL 转换规则': 'dltl/TRANSLATION_RULES.md',
     '任务': 'tasks.jsonl',
     '技能': 'skills.jsonl',
     '纠错': 'corrections.jsonl',
-    '理论手册': 'core/CORE_MANUAL.md',
 }
 DEFAULT_ID = DEFAULT_SCENE.parent.name
 SCENES = {path.parent.name: path for path in sorted(SCENE_ROOT.glob('*/scene.yaml')) if path.is_file()}

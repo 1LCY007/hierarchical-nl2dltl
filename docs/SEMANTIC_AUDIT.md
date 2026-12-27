@@ -2,14 +2,14 @@
 
 依据 [main.pdf](../nl2dltl_harness/main.pdf) 全文 pp.1–7，SHA-256
 `06996BAE9A16293B2803C9A11754571291D76776FBF7C5176078719372041201`。
-下表以独立仓库路径、修改前行号或函数定位。P 对应 Paper Definition，D 对应 Mathematical Derivation，E 对应 Engineering Convention，Q 对应 Open Question。定义和逐项正反例见[规范](NL2dLTL_MANUAL.md)。
+下表以独立仓库路径、修改前行号或函数定位。P 对应 Paper Definition，D 对应 Mathematical Derivation，E 对应 Engineering Convention，Q 对应 Open Question。定义和逐项正反例见[规范](../nl2dltl_harness/knowledge_base/dltl/NL2dLTL_MANUAL.md)。
 
 ## 语义核查
 
 | 文件与位置 | 论文依据与判定 | 修正或后续验收 |
 | --- | --- | --- |
-| docs/NL2dLTL_MANUAL.md 原 §§4,6,8，context.py:13–14，tools.py:180，Core Manual:45–46 | P §1.2、§2.1.2、Remark 1 已固定端点与见证。旧版把这三点写作暂定 | 已更新手册和两个提示文本。单次提示版本升为 0.3，比较旧实验须一并记录手册快照 |
-| nl2dltl_harness/skills/nl2dltl/SKILL.md:16–44，knowledge_base/core/CORE_MANUAL.md:15–25，docs/TRANSLATION_RULES.md:11–26 | P Def.1 只要求连续完整步。E 技能粒度、每秒一步和预计执行时间映射都需独立依据 | 已要求标明估计与假设，区分执行、事件、结果。避免把耗时当精确结束时间 |
+| knowledge_base/dltl/NL2dLTL_MANUAL.md 原 §§4,6,8，context.py:13–14，tools.py:180，Core Manual:45–46 | P §1.2、§2.1.2、Remark 1 已固定端点与见证。旧版把这三点写作暂定 | 已更新手册和两个提示文本。单次提示版本升为 0.3，比较旧实验须一并记录手册快照 |
+| nl2dltl_harness/skills/nl2dltl/SKILL.md:16–44，knowledge_base/dltl/CORE_MANUAL.md:15–25，knowledge_base/dltl/TRANSLATION_RULES.md:11–26 | P Def.1 只要求连续完整步。E 技能粒度、每秒一步和预计执行时间映射都需独立依据 | 已要求标明估计与假设，区分执行、事件、结果。避免把耗时当精确结束时间 |
 | nl2dltl_harness/duration.py:28–73 action_issues | E 当前要求每行执行命题的直接窗口集合等于标注值，估计值同样强制。正则仅识别直接原子，复合条件和否定上下文需要额外判读 | **优先修正**。分别表示 execution estimate、required minimum、unit 与采用依据。用 AST 检查明确要求，保留估计为元数据。当前矛盾交人工复核 |
 | duration.py:74 起 duration_issues | P Def.2 允许布尔状态单步缩写。E 一步引文检查和语言匹配是项目审核策略 | 将合法单步状态与缺失动作时长分开判定。补充中英文同义表述，避免把引文缺失判成语法错误 |
 | validation.py Parser.expr、unary，RESERVED | P 式(1)属于 LTLf，式(2)(3)属于 dLTL。局部 U、全局 CHOP 分层正确。未发现 STL 实时区间、无限迹判据或原始 Next 混入 | E 状态 OR 是缩写。局部 OR、裸状态、◇、□ 和重复需先展开。当前二元链按左结合解析，要求生成显式括号。若增加缩写归一化，先验证展开前后等价 |
@@ -33,6 +33,6 @@ assert not evaluate_global("(a CHOP b)", {"a": "<p,3>", "b": "<q,1>"}, trace)
 
 **D。** 第一式在位置 1 有见证，左窗口使用完整区间。第二式的左段最长两步。测试另覆盖窗口恰好到末端、最后位置、否定、无见证、重编号、单步 Chop、重复引用和图 1。图 1 的 a 至 e 对应 ap₁ 至 ap₅，删除位置 8 的 ap₅ 构成反例。直接枚举切分适用于小迹，未接入生产路径。
 
-运行 `python -m pytest tests/check_relation_semantics.py -q`。测试对照[论文规范](NL2dLTL_MANUAL.md)。语法判定、具体迹真值和自然语言忠实度需要分别报告。
+运行 `python -m pytest tests/check_relation_semantics.py -q`。测试对照[论文规范](../nl2dltl_harness/knowledge_base/dltl/NL2dLTL_MANUAL.md)。语法判定、具体迹真值和自然语言忠实度需要分别报告。
 
 **Q。** 附录交叉引用、时间离散化、命题落地与全局关系的待决事项见[开放问题](OPEN_QUESTIONS.md)。

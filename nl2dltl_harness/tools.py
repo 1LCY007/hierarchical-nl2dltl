@@ -125,12 +125,12 @@ class ToolBox:
         return self.item(path, data['id'], dict(description=data['description']))
 
     def manual(self, section=None):
-        path = '../docs/NL2dLTL_MANUAL.md'
+        path = 'knowledge_base/dltl/NL2dLTL_MANUAL.md'
         parts = re.split(r'^## (\d+)\. ', self.read(path), flags=re.M)
         bodies = dict(zip(map(int, parts[1::2]), parts[2::2]))
         for number in SECTIONS[section] if section else range(1, 14):
             if number == 13:
-                rules = 'docs/TRANSLATION_RULES.md'
+                rules = 'knowledge_base/dltl/TRANSLATION_RULES.md'
                 content = self.read(rules)
                 if section in DEPENDENCIES:
                     _, found, tail = content.partition('### ' + section + '\n')

@@ -1,6 +1,6 @@
 # 任务依赖、块内局部公式与全局组合
 
-2026-12-18。三类关系均为项目工程约定。数学定义沿用 [原规范](../../docs/NL2dLTL_MANUAL.md)。[规则](TRANSLATION_RULES.md#structured-group-dependency-rules) 可用 read_manual 的 independent、finish_to_start、start_to_start 三个 section 分别查阅。状态均为待人工审核。
+2026-12-18。三类关系均为项目工程约定。数学定义沿用 [原规范](../knowledge_base/dltl/NL2dLTL_MANUAL.md)。[规则](../knowledge_base/dltl/TRANSLATION_RULES.md#structured-group-dependency-rules) 可用 read_manual 的 independent、finish_to_start、start_to_start 三个 section 分别查阅。状态均为待人工审核。
 
 ## FS、SS 和独立关系怎么读
 

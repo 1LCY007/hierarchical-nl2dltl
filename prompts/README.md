@@ -20,7 +20,7 @@ GUI 和 `python -m hierarchy` 共用五份英文 YAML。程序按块并发运行
 
 ## 模型收到的消息
 
-[Manager](../hierarchy/structured_manager.py) 把 `content`、[分块知识](../nl2dltl_harness/knowledge_base/manager.yaml)和场景先验放入系统消息。用户消息包含原始指令、区域、初态、技能、可放置设施映射和可用的场景描述。开启记忆后程序按指令检索至多三条 Manager 记忆。Manager 不接收工具定义。返回的 JSON 必须同时包含以下三个数组。
+[Manager](../hierarchy/structured_manager.py) 把 `content`、[分块知识](../nl2dltl_harness/knowledge_base/dltl/manager.yaml)和场景先验放入系统消息。用户消息包含原始指令、区域、初态、技能、可放置设施映射和可用的场景描述。开启记忆后程序按指令检索至多三条 Manager 记忆。Manager 不接收工具定义。返回的 JSON 必须同时包含以下三个数组。
 
 | 字段 | 何时返回 `[]` |
 |---|---|
@@ -36,7 +36,7 @@ GUI 和 `python -m hierarchy` 共用五份英文 YAML。程序按块并发运行
 |---|---|---|---|
 | 1 | 场景描述、先验、区域、物品、技能、相关初态和重试时可复用的 ID | `search_tasks`、`query_environment`、`query_skill` | `actions` 和 `relations` |
 | 2 | `step_seconds`、`evidence` 和未命中时的纠错规则 | `lookup_duration`、`query_skill_duration` | `durative_propositions` 中的 ID、秒数和依据。程序计算步数 |
-| 3 | `allowed_holds`、`plan`、`rule_sections` 和[核心手册](../nl2dltl_harness/knowledge_base/core/CORE_MANUAL.md)节选 | `read_manual`、`search_knowledge`、`evaluate_trace` | 有块内 FS 时给出 `local_fragments`、`ss_constraints`，其余返回 `local_formula` |
+| 3 | `allowed_holds`、`plan`、`rule_sections` 和[核心手册](../nl2dltl_harness/knowledge_base/dltl/CORE_MANUAL.md)节选 | `read_manual`、`search_knowledge`、`evaluate_trace` | 有块内 FS 时给出 `local_fragments`、`ss_constraints`，其余返回 `local_formula` |
 
 启用记忆后各阶段额外开放 `search_memory`。最后一轮关闭工具。权限由 [GroupTools](../nl2dltl_harness/group_tools.py) 控制。场景任务预设只填写输入，工具不检索任务示范答案。公式规则、任务知识和已审核记忆仍独立可用。
 

@@ -126,7 +126,7 @@ flowchart TD
 | 已实现的结构化路径 | 逐块局部输出、全局唯一命题映射、跨块 FS 和 SS、证据及复核反馈。 |
 | 已实现的全局组合 | [Composer](../hierarchy/composer.py) 保留每块完整 ψ 及其内部 CHOP，构建全局树，按跨块 FS 和 SS 生成全区间约束。 |
 | 计划中 | 独立意图验证和 Planner 接口。 |
-| 论文已核对 | [语义规范](NL2dLTL_MANUAL.md)覆盖区间、Until、Chop、重复及 GST 和 DTA。已有独立小迹求值。任务映射及规划器接口见[开放问题](OPEN_QUESTIONS.md)。 |
+| 论文已核对 | [语义规范](../nl2dltl_harness/knowledge_base/dltl/NL2dLTL_MANUAL.md)覆盖区间、Until、Chop、重复及 GST 和 DTA。已有独立小迹求值。任务映射及规划器接口见[开放问题](OPEN_QUESTIONS.md)。 |
 
 ### Manager 与任务边界
 

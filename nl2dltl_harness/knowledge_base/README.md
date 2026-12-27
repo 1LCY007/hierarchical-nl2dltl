@@ -1,11 +1,20 @@
 # NL2dLTL Knowledge Base
 
-The [Core Manual](core/CORE_MANUAL.md) loads in both agent modes. The standalone
-[baseline](../docs/ARCHITECTURE.md) uses its own context builder.
+## dLTL sources
+
+All four runtime references live in [dltl/](dltl/). The GUI lists them under 知识库.
+Only the Manager rules are editable in the GUI. The paper PDF is not a runtime dependency.
+
+| File | Consumer | Selection |
+| --- | --- | --- |
+| [manager.yaml](dltl/manager.yaml) | Manager | The Harness injects `core` before decomposition. |
+| [CORE_MANUAL.md](dltl/CORE_MANUAL.md) | Group Stage 3 | The system message includes the notation and semantics between `## Essential` and `## Engineering`. |
+| [NL2dLTL_MANUAL.md](dltl/NL2dLTL_MANUAL.md) | Group Stage 3 | `read_manual` and `search_knowledge` return relevant sections of the mathematical specification. |
+| [TRANSLATION_RULES.md](dltl/TRANSLATION_RULES.md) | Group Stage 3 | The same tools return engineering rules, including the dependency sections below. |
 
 ## Manager retrieval
 
-The structured Manager reads [manager.yaml](manager.yaml) with the shared ToolBox.
+The structured Manager reads [manager.yaml](dltl/manager.yaml) with the shared ToolBox.
 The shared file contains only core rules. Scene priors and examples live in the
 [dataset directories](../../datasets/README.md). The Manager and Group Stage 1 share the scene prior. Scene facts and available skills come directly from the selected
 scene. The [integration report](../../docs/MANAGER_INTEGRATION.md) covers the protocol
@@ -14,7 +23,6 @@ and evidence recorded in each run.
 ## Structured Group retrieval
 
 See [inventory and provenance](INVENTORY.md) and [live verification](../docs/KNOWLEDGE_LIVE.md).
-The following structured paths supplement the original baseline layout.
 
 - Stage 1 uses `search_tasks` for short keywords and `query_skill` for available skills or aliases.
   The JSONL task and skill files contain optional draft references. Check current scene objects,
@@ -26,20 +34,16 @@ The following structured paths supplement the original baseline layout.
 - Stage 3 can request `read_manual(section="independent_witnesses")` for the published
   semantics. The exact section selector takes precedence over free text.
 - The scene's `examples.jsonl` supplies an input preset for the GUI and CLI.
-  Neither the Manager nor the Group retrieves demonstration answers.
+  Only the submitted instruction reaches the Manager and Groups. Agents cannot search this file.
+  Mathematical illustrations in the manual remain available to Stage 3.
 - corrections.jsonl is an engineering checklist keyed by validation code and recovery stage.
   Matching draft guidance accompanies feedback or a duration miss. It grants no approval and
   never changes rollback decisions. The separate human-reviewed memory store remains opt-in.
 
 ## Runtime layout
 
-Paths below are relative to `knowledge_base/`. Only `core/CORE_MANUAL.md`
-is required at initialization. The following layout describes local sources.
-Use Markdown for explanations and instructions, JSONL for independently
-reviewed records and JSON for a small lookup table.
-
-The Extended Manual is a section view of the canonical [manual](../../docs/NL2dLTL_MANUAL.md)
-and [translation rules](../docs/TRANSLATION_RULES.md). ToolBox resolves the IDs directly from numbered headings and caches each file on first use. Preserve source
+The Extended Manual is a section view of the canonical [manual](dltl/NL2dLTL_MANUAL.md)
+and [translation rules](dltl/TRANSLATION_RULES.md). ToolBox resolves the IDs directly from numbered headings and caches each file on first use. Preserve source
 qualifications in every excerpt and avoid maintaining independent definitions.
 
 | Section ID | Source sections |
@@ -53,6 +57,8 @@ qualifications in every excerpt and avoid maintaining independent definitions.
 | local_global | 1, 5, 7, 11 |
 | duration_modeling | TRANSLATION_RULES.md and 9 |
 | translation_rules | 2, 10 and TRANSLATION_RULES.md |
+| independent, finish_to_start, start_to_start | Matching subsection of TRANSLATION_RULES.md |
+| independent_witnesses | Conjunction excerpt from section 12 |
 | special_cases | 12 and boundary rules in 4, 6, 8 |
 
 - Persistent memory is stored under `datasets/scenes/<scene_id>/memory/`.
@@ -86,7 +92,7 @@ disabled cannot retrieve them through another tool. See the
 
 ## Paper-grounded retrieval
 
-[Extended Manual](../../docs/NL2dLTL_MANUAL.md) labels P (Paper Definition),
+[Extended Manual](dltl/NL2dLTL_MANUAL.md) labels P (Paper Definition),
 D (Mathematical Derivation), E (Engineering Convention) and Q (Open Question).
 Read `special_cases` for the semantic examples and deterministic Correction
 Rules in section 12. Read `translation_rules` for the GST/DTA boundary in

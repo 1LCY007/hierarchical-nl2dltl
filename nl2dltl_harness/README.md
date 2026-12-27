@@ -100,9 +100,9 @@ human review. Check uncertainties even on success.
   [architecture](docs/ARCHITECTURE.md) for components, modes and the Harness Loop.
 - `examples/` holds the standalone response fixture. Scene input presets live under `datasets/scenes/`.
   `memory/` holds the empty baseline store and researcher notebook.
-- [Reference manual](../docs/NL2dLTL_MANUAL.md) defines the working formalism.
-  [Translation rules](docs/TRANSLATION_RULES.md) explain engineering choices.
-- [Skill](skills/nl2dltl/SKILL.md) and [Core Manual](knowledge_base/core/CORE_MANUAL.md)
+- [Reference manual](knowledge_base/dltl/NL2dLTL_MANUAL.md) defines the working formalism.
+  [Translation rules](knowledge_base/dltl/TRANSLATION_RULES.md) explain engineering choices.
+- [Skill](skills/nl2dltl/SKILL.md) and [Core Manual](knowledge_base/dltl/CORE_MANUAL.md)
   describe agent behavior and initial knowledge. Only agent modes load these files.
 - [Open questions](../docs/OPEN_QUESTIONS.md) track research decisions.
   [Audit](docs/AUDIT.md) preserves the implementation history.
@@ -110,4 +110,4 @@ human review. Check uncertainties even on success.
   four research conditions. See the [tool contracts](docs/TOOL_SPECIFICATION.md),
   [Knowledge Base](knowledge_base/README.md) and [implementation plan](docs/IMPLEMENTATION_PLAN.md).
 
-See the [semantic specification](../docs/NL2dLTL_MANUAL.md) and [consistency audit](../docs/SEMANTIC_AUDIT.md).
+See the [semantic specification](knowledge_base/dltl/NL2dLTL_MANUAL.md) and [consistency audit](../docs/SEMANTIC_AUDIT.md).

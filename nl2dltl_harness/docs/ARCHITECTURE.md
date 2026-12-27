@@ -13,7 +13,7 @@ one run record. There is no retry, repair, Tool Calling or automatic memory writ
 | --- | --- |
 | A - vanilla | Nothing else |
 | B - fixed | Inline CORE prompt v0.4 |
-| C - retrieval | CORE, up to four ranked sections of the [manual](../../docs/NL2dLTL_MANUAL.md) |
+| C - retrieval | CORE, up to four ranked sections of the [manual](../knowledge_base/dltl/NL2dLTL_MANUAL.md) |
 | D - memory | C plus up to four relevant eligible memory records |
 
 `retrieval.py` ranks positive word overlap with serialized records, breaking
@@ -66,7 +66,7 @@ each result to that same conversation. Select `agentic` or `agentic-memory` expl
 
 | Design responsibility | Authoritative document |
 | --- | --- |
-| Agent behavior and output constraints | [Skill](../skills/nl2dltl/SKILL.md) and [Core Manual](../knowledge_base/core/CORE_MANUAL.md) |
+| Agent behavior and output constraints | [Skill](../skills/nl2dltl/SKILL.md) and [Core Manual](../knowledge_base/dltl/CORE_MANUAL.md) |
 | Provider adapter, loop, context and experimental comparison | [Agentic Harness design](AGENTIC_HARNESS_DESIGN.md) |
 | Dispatch contracts and errors | [Tool specification](TOOL_SPECIFICATION.md) |
 | Section catalog, data sources and review states | [Knowledge Base](../knowledge_base/README.md) |

@@ -38,7 +38,7 @@ class ChatAdapter:
 def converse(record, adapter, box):
     history = record['messages']
     skill = box.read('skills/nl2dltl/SKILL.md').split('---', 2)[-1].strip()
-    core = box.read('knowledge_base/core/CORE_MANUAL.md').strip()
+    core = box.read('knowledge_base/dltl/CORE_MANUAL.md').strip()
     if not skill or not core:
         return 'missing_instructions'
     history.append({'role': 'system', 'content': skill + '\n\n' + core +
