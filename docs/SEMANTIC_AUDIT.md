@@ -14,8 +14,8 @@
 | duration.py:74 起 duration_issues | P Def.2 允许布尔状态单步缩写。E 一步引文检查和语言匹配是项目审核策略 | 将合法单步状态与缺失动作时长分开判定。补充中英文同义表述，避免把引文缺失判成语法错误 |
 | validation.py Parser.expr、unary，RESERVED | P 式(1)属于 LTLf，式(2)(3)属于 dLTL。局部 U、全局 CHOP 分层正确。未发现 STL 实时区间、无限迹判据或原始 Next 混入 | E 状态 OR 是缩写。局部 OR、裸状态、◇、□ 和重复需先展开。当前二元链按左结合解析，要求生成显式括号。若增加缩写归一化，先验证展开前后等价 |
 | validation.py validate，agent.py:101，hierarchy/pipeline.py:40–60 | P §2.1.2 需要具体迹。现有检查覆盖 JSON、引用、正整数和结构。True 在论文中恒真，项目也用它占位 | E 继续单列占位和不确定性。后续检查嵌套占位、遗漏块和跨块混入。不得据结构通过写入语义通过 |
-| prompts/manager/system.yaml 的 baseline 段，pipeline.py manager、translate | P §1.2、Example 3。前置关系只保存为 ID。全局 AND 共享区间，各分支切分可不同。普通顺序不足以推出 Chop | E 保留原文与关系证据。复核次序、同步、重叠和区间划分。基线 Group 调用 Skill。结构化路径使用独立的三阶段协议 |
-| 早期任务示范库（已移除） | P Remark 1、Examples 1–3 的数学语义仍由手册和确定性回归覆盖 | 场景预设只提供任务输入。offline_response.json 仅供基线回放 |
+| prompts/manager/system.yaml、structured_manager.py、pipeline.py | P §1.2、Example 3。全局 AND 共享区间，各分支切分可不同。普通顺序不足以推出 Chop | E 保留整块 FS、SS 的原文及依据。复核次序、同步、重叠和区间划分。每个 Group 通过三个阶段生成一条块级公式 |
+| 早期任务示范库（已移除） | P Remark 1、Examples 1–3 的数学语义仍由手册和确定性回归覆盖 | 场景预设只提供任务输入 |
 | hierarchy/pipeline.py:56、validation.py Parser.parse、tests/test_hierarchy_contract.py | P Def.3、7、8。local_tree 保存引用、窗口和运算符。DTA 需要宏字母、状态、转移和接受条件 | E AST 用于解释局部语法。LLM 交付局部和全局公式，外部确定性工具负责 GST、DTA 与规划。保留每次出现的独立区间 |
 | nl2dltl_harness/knowledge_base/README.md、tools.py:12–18,86 | E 现有章节映射可覆盖完整规范。语义反例与人工批准的任务示例用途不同 | read_manual 的 special_cases 提供 §12 示例、宏迹与纠错规则，translation_rules 提供 §10。10 个 section 均可整段读取 |
 
@@ -33,6 +33,6 @@ assert not evaluate_global("(a CHOP b)", {"a": "<p,3>", "b": "<q,1>"}, trace)
 
 **D。** 第一式在位置 1 有见证，左窗口使用完整区间。第二式的左段最长两步。测试另覆盖窗口恰好到末端、最后位置、否定、无见证、重编号、单步 Chop、重复引用和图 1。图 1 的 a 至 e 对应 ap₁ 至 ap₅，删除位置 8 的 ap₅ 构成反例。直接枚举切分适用于小迹，未接入生产路径。
 
-运行 `python -m pytest tests/test_finite_semantics.py -q`。测试对照[论文规范](NL2dLTL_MANUAL.md)；完整套件还包含原有基线和层次接口检查。语法判定、具体迹真值和自然语言忠实度需要分别报告。
+运行 `python -m pytest tests/check_relation_semantics.py -q`。测试对照[论文规范](NL2dLTL_MANUAL.md)。语法判定、具体迹真值和自然语言忠实度需要分别报告。
 
 **Q。** 附录交叉引用、时间离散化、命题落地与全局关系的待决事项见[开放问题](OPEN_QUESTIONS.md)。

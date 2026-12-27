@@ -4,7 +4,7 @@
 
 ## A 模块审计
 
-原 hierarchy.pipeline.manager 已检查块引用和依赖环，保持分解逻辑和跨块依赖输出。translate_block 旧路径要求 psi_1 和全局包装。pipeline.run 单次基线与 agent.converse 多轮基线保持独立，后者只在最终 JSON 上调用 ToolBox.check，缺少阶段边界。复用 ChatAdapter.step 的 OpenAI 兼容工具协议、零 SDK 重试和 usage。复用 scene_context 的白名单、ToolBox 的版本化手册、审核样例、记忆及 action/object 时长检索。扩充前数据库为空，机器人能力分数及 skill_cost 均无秒单位。duration.action_issues 的正则和 validation.validate 的完整规约约束不适合单块局部输出。单片段用 Parser.parse('local')，整块使用 Parser.parse('block')。semantics.evaluate_block 只验证给定轨迹。原测试 60 项通过。仓库未找到 AGENTS.md。
+`hierarchy.structured_manager` 负责分块、依赖引用和环检查。`hierarchy.pipeline.translate` 为每块启动一个三阶段 Group。复用 ChatAdapter.step 的 OpenAI 兼容工具协议、零 SDK 重试和 usage。复用 scene_context 的白名单、ToolBox 的版本化手册、审核样例、记忆及 action/object 时长检索。扩充前数据库为空，机器人能力分数及 skill_cost 均无秒单位。duration.action_issues 的正则和 validation.validate 的完整规约约束不适合单块局部输出。单片段用 Parser.parse('local')，整块使用 Parser.parse('block')。semantics.evaluate_block 只验证给定轨迹。原测试 60 项通过。仓库未找到 AGENTS.md。
 
 ## B 接口与实施顺序
 
@@ -20,7 +20,7 @@
 在仓库根目录用 PowerShell 执行。以下两条命令都会产生 API 费用。
 
 ```powershell
-python -m hierarchy --structured --api-file llm_client/api_deepseek-flash_think.yaml --step-seconds 0.5 "Clean the living room sofa for 3.2 seconds."
+python -m hierarchy --api-file llm_client/api_deepseek-flash_think.yaml --step-seconds 0.5 "Clean the living room sofa for 3.2 seconds."
 python -m pytest tests/test_structured_live.py -q -s
 ```
 

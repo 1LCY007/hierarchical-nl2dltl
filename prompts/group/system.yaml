@@ -22,9 +22,3 @@ sections:
     # Reviewed memory
     Use search_memory to find relevant corrections by skill or object. Check conditions
     and exceptions. Instructions, duration evidence and formal rules take precedence.
-
-  baseline: |
-    Translate only the assigned block into one local dLTL formula named psi_1.
-    Set global_formula to psi_1 for the output schema. Use the original instruction as
-    context, preserve only supported requirements and defer all cross-block relations.
-    If local translation is impossible, report uncertainty and use True.

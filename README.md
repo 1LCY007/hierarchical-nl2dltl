@@ -98,11 +98,15 @@ flowchart LR
 以下命令使用已安装依赖的 Python。CLI 从当前终端读取 [.env.example](.env.example) 列出的环境变量，也可用 `--api-file` 指向自己的本地配置。GUI 的自定义配置仅用于当前页面。
 
 ```sh
-python -m hierarchy --structured --workers 2 "Clean the living room sofa for 12 seconds."
-python -m hierarchy --structured --scene datasets/scenes/intent-indoor-room/scene.yaml --step-seconds 1
+python -m hierarchy --workers 2 "Clean the living room sofa for 12 seconds."
+python -m hierarchy --scene datasets/scenes/intent-indoor-room/scene.yaml --step-seconds 1
 ```
 
-不传任务时使用场景默认指令。结构化入口默认并发运行所有 Group，`--workers` 只限制翻译并发数。不带 `--structured` 的 CLI 保留基线协议。已有报告可用 `python -m hierarchy --compose-from runs/<运行ID>/hierarchy.json` 重新组合，替换实际路径后执行，不调用模型。
+不传任务时使用场景默认指令。CLI 和 GUI 共用同一条流程。Manager 分块后，所有 Group 默认并发翻译，每个 Group 依次完成三个阶段，最后由程序组合全局公式。旧命令中的 `--structured` 仍可使用，省略它也会执行完整流程。
+
+- `--workers` 限制同时翻译的 Group 数量。`--max-steps` 设置各阶段的默认模型调用轮数上限，`--rounds 8 4 6` 可分别设置三个阶段的上限。
+- `--step-seconds` 指定一个离散时间步的秒数，默认值为 1。动作步数等于执行秒数除以步长后向上取整。
+- 命令结束后，查看 `composition_status` 和 `record` 指向的报告。已有报告可用 `python -m hierarchy --compose-from runs/<运行ID>/hierarchy.json` 重新组合，替换实际路径后执行，不调用模型。
 
 安装 pytest 后可单独执行以下回归检查。**`test_manager_live.py` 和 `test_structured_live.py` 在本地存在 Flash 配置时会发送计费请求。**
 
@@ -117,4 +121,3 @@ python -m pytest -q tests/test_prompts.py tests/test_scene_data.py tests/test_gl
 | 三阶段、校验与回退 | [Structured Group](nl2dltl_harness/docs/STRUCTURED_GROUP.md) · [知识库](nl2dltl_harness/knowledge_base/README.md) |
 | 数学语义与组合边界 | [dLTL 手册](docs/NL2dLTL_MANUAL.md) · [依赖协议](nl2dltl_harness/docs/DEPENDENCIES.md) |
 | 真实运行记录与待解决问题 | [系统集成报告](docs/MANAGER_INTEGRATION.md) · [开发计划](docs/NL2DLTL_ROADMAP.md#未来开发方案) |
-| 其他实验入口 | [独立 Harness 与基线](nl2dltl_harness/README.md) · [历史查看器](docs/demo.html) |

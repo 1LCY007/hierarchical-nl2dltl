@@ -1,4 +1,4 @@
-"""Knowledge-guided decomposition for the structured route only."""
+"""Knowledge-guided decomposition into task blocks and global dependencies."""
 from dataclasses import replace
 from graphlib import CycleError, TopologicalSorter
 import json
@@ -73,7 +73,7 @@ def manager_knowledge(box):
 
 
 def manager_messages(instruction, scene, report, prompt, selected, memory):
-    system = [prompt.content, prompt.section('structured')]
+    system = [prompt.content]
     env = scene['environment']
     skills = sorted({skill for robot in scene['robots'] for skill in robot['skills']})
     destinations = {obj['name']: area['area_id'] for area in env['areas']

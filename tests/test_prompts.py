@@ -19,7 +19,7 @@ def scene():
 
 
 @pytest.mark.parametrize('memory', [True, False])
-def test_manager_routes(scene, memory, tmp_path, monkeypatch):
+def test_manager_messages(scene, memory, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     prompt = prompts.load_prompt('manager.system')
     knowledge = manager_knowledge(ToolBox(scene=scene))
@@ -33,11 +33,11 @@ def test_manager_routes(scene, memory, tmp_path, monkeypatch):
     assert request['init_state'] == scene['environment']['init_state']
     assert ('reviewed_memory' in request) == memory
     assert (prompt.section('memory') in system) == memory
-    assert prompt.section('baseline') not in system
+    assert system.startswith(prompt.content + '\n\n')
     assert prompt.section('correction') not in system
-    assert 'global_dependencies' in system and 'unresolved' in system
-    assert 'depends_on' in prompt.section('baseline')
-    assert 'global_dependencies' not in prompt.section('baseline')
+    assert all(key in prompt.content for key in ('task_blocks', 'global_dependencies', 'unresolved'))
+    assert 'depends_on' not in prompt.content
+    assert set(prompt.sections) == {'memory', 'correction'}
     assert 'manager.system' not in system
     assert all(item['id'] in system for item in knowledge)
 
@@ -55,6 +55,8 @@ def test_stage_inputs_and_tools(scene, memory, context):
              3: {'read_manual', 'search_knowledge', 'evaluate_trace'}}
     for stage, allowed in tools.items():
         assert set(g.tools.allowed[stage]) == allowed | ({'search_memory'} if memory else set())
+
+    assert set(prompts.load_prompt('group.system').sections) == {'memory'}
 
     def prepare(stage):
         attempt = dict(lookups=[])

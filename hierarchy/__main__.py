@@ -1,4 +1,4 @@
-"""Translate Manager task blocks into local dLTL formulas."""
+"""Run the Manager, three-stage Groups and deterministic dLTL composition."""
 import argparse
 import json
 from pathlib import Path
@@ -30,10 +30,10 @@ def main():
     parser.add_argument('--scene', type=Path, default=DEFAULT_SCENE, help='Scene YAML (default: intent-indoor-room)')
     parser.add_argument('--output-dir', type=Path, default=Path('runs'))
     parser.add_argument('--memory', action='store_true')
-    parser.add_argument('--max-steps', type=int, default=8)
+    parser.add_argument('--max-steps', type=int, default=8, help='Default round limit per Group stage')
     parser.add_argument('--workers', type=int,
-                        help='Concurrency limit (default: all structured Groups, one for the baseline)')
-    parser.add_argument('--structured', action='store_true', help='Run Manager, Groups and deterministic composition')
+                        help='Concurrency limit (default: all Groups)')
+    parser.add_argument('--structured', action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('--compose-from', type=Path, help='Compose a saved structured hierarchy.json without API calls')
     parser.add_argument('--api-file', type=Path)
     parser.add_argument('--step-seconds', type=float, default=1)
@@ -73,23 +73,19 @@ def main():
             config, group = provider(api['manager']), provider(api['group'])
         else:
             config = group = Config.from_env()
-        limits = None
-        if args.structured:
-            scene['skill_duration_s'] = data.get('skill_duration_s', {})
-            limits = Limits(tuple(args.rounds or [args.max_steps]*3), tuple(args.retries),
-                            args.max_tools, args.max_calls)
-            if not positive(args.step_seconds):
-                raise ValueError
+        scene['skill_duration_s'] = data.get('skill_duration_s', {})
+        limits = Limits(tuple(args.rounds or [args.max_steps]*3), tuple(args.retries),
+                        args.max_tools, args.max_calls)
+        if not positive(args.step_seconds):
+            raise ValueError
         if not (config.model and config.endpoint and config.api_key and args.max_steps > 0):
             raise ValueError
     except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError):
         parser.error('Provide a valid scene, positive step limit and NL2DLTL provider environment.')
     report, path = translate(instruction, scene, config, args.output_dir,
-                             memory=args.memory, max_steps=args.max_steps, workers=args.workers,
+                             memory=args.memory, workers=args.workers,
                              limits=limits, step_seconds=args.step_seconds, group_config=group)
-    summary = dict(status=report['status'], record=str(path))
-    if args.structured:
-        summary['composition_status'] = report['composition']['status']
+    summary = dict(status=report['status'], record=str(path), composition_status=report['composition']['status'])
     print(json.dumps(summary, ensure_ascii=False))
     return 0 if report['status'] == 'local_complete' else 1
 

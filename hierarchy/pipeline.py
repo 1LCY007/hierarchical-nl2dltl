@@ -1,19 +1,16 @@
 """Manager decomposition followed by one Group translation per TaskBlock."""
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from graphlib import TopologicalSorter
 import json
 from pathlib import Path
 import re
 import time
 import uuid
 
-from nl2dltl_harness.agent import run_agent
 from nl2dltl_harness.duration import scene_context
-from nl2dltl_harness.llm import OpenAIClient, redact
-from nl2dltl_harness.prompts import load_prompt
+from nl2dltl_harness.llm import redact
 from nl2dltl_harness.validation import Parser
-from nl2dltl_harness.structured import run_structured
-from .task_blocks import parse_task_blocks, SchemaError, TaskBlock
+from nl2dltl_harness.structured import Limits, run_structured
+from .task_blocks import SchemaError, TaskBlock
 from .structured_manager import decompose
 from .composer import compose, possible_duplicates
 
@@ -81,66 +78,25 @@ def summarize(report):
         report['status'] = 'needs_review'
 
 
-def manager(instruction, scene, config):
-    prompt = load_prompt('manager.system')
-    system = prompt.content + '\n\n' + prompt.section('baseline')
-    template = prompt.section('baseline_input')
-    environment = scene.get('environment', {})
-    areas = environment.get('areas', [])
-    skills = sorted({name for robot in scene['robots'] for name in robot['skills']})
-    user = template.format(
-        task_description=instruction,
-        areas_desc=json.dumps(areas, ensure_ascii=False),
-        available_skills=', '.join(skills),
-        init_state=json.dumps(environment.get('init_state', {}), ensure_ascii=False),
-    ) + '\n'
-    response = OpenAIClient(config).generate([
-        {'role': 'system', 'content': system},
-        {'role': 'user', 'content': user},
-    ])
-    blocks = parse_task_blocks(json.loads(response['raw_response']),
-                               area_ids={area['area_id'] for area in areas})
-    TopologicalSorter({block.block_id: block.depends_on for block in blocks}).prepare()
-    return blocks, response['usage']
-
-
-def translate_block(block, instruction, scene, config, folder, *, memory=False, max_steps=8):
-    """Translate one block in an isolated conversation and return its local tree."""
-    prompt = load_prompt('group.system').section('baseline')
-    request = prompt + '\n' + json.dumps(
-        {'original_instruction': instruction, 'block': block.to_dict()}, ensure_ascii=False)
-    result, trace = run_agent(request, config, folder, scene=scene, memory=memory, max_steps=max_steps)
-    entry = dict(block_id=block.block_id, status=result['status'], trace=trace.name)
-    spec = result['parsed_output']
-    if result['validation']['valid'] and spec['global_formula'] == 'psi_1' and list(spec['local_fragments']) == ['psi_1']:
-        formula = spec['local_fragments']['psi_1']
-        atoms = spec['atomic_propositions']
-        entry.update(formula=formula, local_tree=Parser(formula, atoms, {}).parse('local'),
-                     atoms=atoms, duration_assumptions=spec['duration_assumptions'],
-                     uncertainties=spec['uncertainties'])
-    elif result['status'] == 'complete':
-        entry.update(status='needs_review', reason='expected_one_local_formula')
-    return entry
-
-
-def translate(instruction, scene, config, output_dir, *, memory=False, max_steps=8, workers=None,
+def translate(instruction, scene, config, output_dir, *, memory=False, workers=None,
               limits=None, step_seconds=1, group_config=None, progress=None, revision=None):
     if workers is not None and (type(workers) is not int or workers < 1):
         raise ValueError('workers must be positive')
     start = time.perf_counter()
     experience = scene.get('skill_duration_s', {})
     scene = scene_context(scene)
-    if limits is not None:
-        scene['skill_duration_s'] = experience
+    if limits is None:
+        limits = Limits()
+    scene['skill_duration_s'] = experience
     folder = Path(output_dir) / uuid.uuid4().hex
     folder.mkdir(parents=True)
     report = dict(status='incomplete', scene_id=scene.get('scene_id'), workers=0, configuration=config.public(), task_blocks=[],
-                  global_dependencies={}, local_results=[], semantic_verified=False)
+                  global_dependencies=[], unresolved=[], local_results=[], semantic_verified=False)
     try:
         reuse = {}
         if revision is not None:
             previous, target, description = revision
-            if limits is None or previous['instruction'] != instruction:
+            if previous['instruction'] != instruction:
                 raise ValueError('Revision requires the original structured instruction')
             if previous.get('scene_id', scene.get('scene_id')) != scene.get('scene_id'):
                 raise ValueError('Revision requires the original scene')
@@ -154,15 +110,11 @@ def translate(instruction, scene, config, output_dir, *, memory=False, max_steps
                           global_dependencies=previous['global_dependencies'], unresolved=previous['unresolved'],
                           parent_record=previous['record'], revised_block=target,
                           manager_usage=dict(api_calls=0, tool_calls=0, input_tokens=0, output_tokens=0))
-        elif limits is not None:
-            blocks = decompose(instruction, scene, config, report, memory=memory)
         else:
-            blocks, usage = manager(instruction, scene, config)
-            report.update(task_blocks=[block.to_dict() for block in blocks], manager_usage=usage,
-                          global_dependencies={block.block_id: list(block.depends_on) for block in blocks})
+            blocks = decompose(instruction, scene, config, report, memory=memory)
         # Each structured block gets its own Group, even when the caller caps concurrency.
         # FS/SS describe robot execution and never gate the submission of translations.
-        limit = workers if workers is not None else (len(blocks) if limits is not None else 1)
+        limit = workers if workers is not None else len(blocks)
         report['workers'] = min(limit, len(blocks)-len(reuse))
         if progress:
             progress('plan', dict({key: report[key] for key in
@@ -170,10 +122,6 @@ def translate(instruction, scene, config, output_dir, *, memory=False, max_steps
                               manager_seconds=report.get('manager', {}).get('seconds'),
                               manager_knowledge=report.get('manager', {}).get('knowledge', [])))
         with ThreadPoolExecutor(max_workers=max(1, report['workers'])) as pool:
-            fn = structured_block if limits is not None else translate_block
-            options = (dict(limits=limits, step_seconds=step_seconds, blocks=blocks,
-                            dependencies=report['global_dependencies'], progress=progress) if limits is not None
-                       else dict(max_steps=max_steps))
             positions = {}
             ordered = [None] * len(blocks)
             for i, block in enumerate(blocks, 1):
@@ -182,8 +130,9 @@ def translate(instruction, scene, config, output_dir, *, memory=False, max_steps
                     if progress:
                         progress('group', ordered[i-1])
                 else:
-                    future = pool.submit(fn, block, instruction, scene, group_config or config, folder,
-                                         memory=memory, **options)
+                    future = pool.submit(structured_block, block, instruction, scene, group_config or config,
+                                         folder, memory=memory, limits=limits, step_seconds=step_seconds,
+                                         blocks=blocks, dependencies=report['global_dependencies'], progress=progress)
                     positions[future] = i
             for future in as_completed(positions):
                 index = positions[future]
@@ -191,10 +140,8 @@ def translate(instruction, scene, config, output_dir, *, memory=False, max_steps
                 try:
                     entry = future.result()
                 except Exception as exc:
-                    entry = dict(block_id=block.block_id, status='incomplete',
+                    entry = dict(block_id=block.block_id, group_id=f'G{index}', status='incomplete',
                                  error_type=type(exc).__name__)
-                    if limits is not None:
-                        entry['group_id'] = f'G{index}'
                 ordered[index - 1] = entry
                 if progress:
                     progress('group', entry)
@@ -203,19 +150,18 @@ def translate(instruction, scene, config, output_dir, *, memory=False, max_steps
             report['status'] = 'local_complete'
     except Exception as exc:
         report['error_type'] = type(exc).__name__
-        if limits is not None and isinstance(exc, SchemaError):
+        if isinstance(exc, SchemaError):
             report.update(status='needs_review', unresolved=[dict(reason=str(exc), evidence=instruction)])
         status_code = getattr(exc, 'status_code', None)
         if isinstance(status_code, int):
             report['http_status'] = status_code
-    if limits is not None:
-        summarize(report)
-        before = time.perf_counter()
-        report['composition'] = compose(report)
-        report['composition_seconds'] = time.perf_counter() - before
-        if report['status'] == 'local_complete' and report['composition']['status'] != 'composed':
-            report['status'] = 'needs_review'
-        report['elapsed_seconds'] = time.perf_counter() - start
+    summarize(report)
+    before = time.perf_counter()
+    report['composition'] = compose(report)
+    report['composition_seconds'] = time.perf_counter() - before
+    if report['status'] == 'local_complete' and report['composition']['status'] != 'composed':
+        report['status'] = 'needs_review'
+    report['elapsed_seconds'] = time.perf_counter() - start
     path = folder / 'hierarchy.json'
     serialized = json.dumps(redact(redact(report, config), group_config or config), indent=2, ensure_ascii=False)
     for secret in (config.api_key, config.endpoint):

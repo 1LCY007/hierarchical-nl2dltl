@@ -49,6 +49,9 @@ def test_unsupported_instruction_remains_unresolved():
     data = dict(task_blocks=[], global_dependencies=[],
                 unresolved=[dict(evidence=text, reason='Exact synchronization')])
     assert parse_plan(data, text, set()) == []
+    data['unresolved'] = []
+    with pytest.raises(SchemaError, match='Missing goals'):
+        parse_plan(data, text, set())
     del data['unresolved']
     with pytest.raises(SchemaError):
         parse_plan(data, text, set())

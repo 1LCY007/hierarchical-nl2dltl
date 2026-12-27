@@ -85,7 +85,7 @@ python -m hierarchy --compose-from 'runs/<运行ID>/hierarchy.json'
 
 ## 当前实验场景
 
-默认使用 [intent-indoor-room](../datasets/scenes/intent-indoor-room/scene.yaml)，包含 4 个区域、3 台机器人。运行 `python -m hierarchy` 时读取该场景的默认示例。使用 `--structured` 启用知识引导的 Manager 和三阶段 Group。见[系统集成审计](MANAGER_INTEGRATION.md)。
+默认使用 [intent-indoor-room](../datasets/scenes/intent-indoor-room/scene.yaml)，包含 4 个区域、3 台机器人。运行 `python -m hierarchy` 时读取该场景的默认示例。GUI 和 CLI 统一使用知识引导的 Manager 和三阶段 Group。见[系统集成审计](MANAGER_INTEGRATION.md)。
 
 ## 目标架构
 
@@ -130,31 +130,25 @@ flowchart TD
 
 ### Manager 与任务边界
 
-两条路径共享 [TaskBlock / parse_task_blocks](../hierarchy/task_blocks.py)。结构化 Manager 在生成前加载分块知识，输出带依据的有向边和未决项。只有 FS 投影到 `depends_on`。结构检查无法证明原始约束已全部覆盖。
+Manager 使用 [TaskBlock / parse_task_blocks](../hierarchy/task_blocks.py)，在生成前加载分块知识，输出带依据的有向边和未决项。只有 FS 投影到 `depends_on`。结构检查无法证明原始约束已全部覆盖。
 
-结构化入口采用方案 A。每个 Task Block 由一个独立的 Group Agent 翻译，一个 Group 只负责该块。默认允许所有 Group 同时运行，跨块 FS、SS 作为上下文交给 Group，并由 Composer 组合。详见[分组与界面约定](MANAGER_INTEGRATION.md#分组与界面约定)。
+每个 Task Block 由一个独立的 Group Agent 翻译，一个 Group 只负责该块。默认允许所有 Group 同时运行，跨块 FS、SS 作为上下文交给 Group。Composer 处理可组合的 FS，跨块 SS 交给审核。详见[分组与界面约定](MANAGER_INTEGRATION.md#分组与界面约定)。
 
-以下为未启用 `--structured` 的基线路径。
-
-[原 OpenGRAIL 前端](history/manager_benchmark.md)按组并发，组内逐块输出 AtomicSubtask。当前系统按块分配 Group。五份[翻译提示词](../prompts/README.md)集中在项目根目录。CLI 基线使用单独的输出段，二次分组与旧子任务模板已移除。
-
-Manager 校验区域、块标识和依赖环。每个 Group 收到原始任务、当前块和场景，使用独立会话。每块局部公式用 `psi_1` 命名，由 `block_id` 区分。内部使用 `global_formula = psi_1` 兼容完整规约校验。汇总时按 Manager 顺序写入 `local_results`，将块级依赖单独写入 `global_dependencies`。异常块保留失败状态。
+五份[翻译提示词](../prompts/README.md)集中在项目根目录。每块使用独立会话。汇总时按 Manager 顺序分配 `psi_i` 和动作 ID 前缀，写入 `local_results`。跨块依赖保留在 `global_dependencies` 中。
 
 ### Local Translation Agent 与知识获取
 
 一个 Task Block 对应一个可独立描述的目标和一条块级局部公式。取放、制备和送达等内部步骤保留在同一块，每次技能调用仍对应一个原子动作。Group 可以在该块唯一的 ψ 内部使用 CHOP 和 AND，Local Tree 记录整条块公式。只有约束整个目标的关系才作为跨块依赖。无法在保留原偏序的前提下组合时，Group 交回审核，不自行拆块。详见[块内转换](../nl2dltl_harness/docs/DEPENDENCIES.md)。
 
-以下描述独立 Agentic 基线。每次调用由 Harness 显式注入 [Skill](../nl2dltl_harness/skills/nl2dltl/SKILL.md)、[Core Manual](../nl2dltl_harness/knowledge_base/core/CORE_MANUAL.md) 和工具定义。云端 LLM 自主决定何时读取 Extended Manual、查询 Duration Knowledge 或已审核的 Persistent Memory，以及何时检查草稿。各块隔离会话并记录来源。共享[知识库](../nl2dltl_harness/knowledge_base/README.md)使用 Markdown、JSON 和 JSONL。
+**时长约定。** 用户指定时间优先，其次是适用的实测记录、参考时间和模型估计。用执行秒数除以配置的时间步长，再向上取整。默认一步一秒。
 
-**时长约定。** 区分用户明确要求、实测值和模型估计。当前 Agent 模式采用每秒一步的实验约定，只将已标注的正整数执行时长直接用于对应的执行命题。技能成本只作参考，缺值不补 1。估计值属于建模假设，不能自动升级为用户要求，也不能推出结果状态的保持时间。局部接口已保留来源、单位、假设和未决项，让全局构建与评测能区分硬约束和估计。
-
-结构化 Group 的 Stage 1 细化动作并可查询环境、技能、任务与正式示例。Stage 2 按动作检索时长来源并计算向上取整的步数。Stage 3 构造完整 ψ，可按需检索手册、规则、正式示例和已启用的审核记忆。具体工具范围见 [GroupTools](../nl2dltl_harness/group_tools.py)。
+Group 的 Stage 1 细化动作，可查询环境、技能和任务知识。Stage 2 按动作检索时长并计算步数。Stage 3 构造完整 ψ，可按需检索手册和规则。开启记忆后，各阶段可检索已审核记忆。具体工具范围见 [GroupTools](../nl2dltl_harness/group_tools.py)。
 
 ### 全局公式构建
 
 输入是按块标识关联的局部公式和带依据的跨块关系。LLM 交付公式，GST 和 DTA 由外部确定性工具构造。汇总时检查缺块、重复标识、命题名称冲突与未解析关系。关系不明确时保留原文并提交复核，禁止把任意 `depends_on` 直接映射为 CHOP。
 
-对可串并分解的 FS 偏序，组合器使用 AND 和 CHOP 构建块间结构。每条跨块 FS、SS 均附加完整任务区间上的命名约束，直接检查动作活动时刻。不可串并分解时保留各块内部结构，跨块顺序完全由命名约束表达。详见[语义、适用条件和反例](../nl2dltl_harness/docs/DEPENDENCIES.md)。
+对可串并分解的 FS 偏序，组合器使用 AND 和 CHOP 构建块间结构。跨块 SS 或无法保留原偏序的关系交给审核，依赖不生成额外命题。详见[语义、适用条件和反例](../nl2dltl_harness/docs/DEPENDENCIES.md)。
 
 ## 实施顺序与验收
 
